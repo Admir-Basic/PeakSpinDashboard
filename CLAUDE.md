@@ -2,7 +2,7 @@
 
 # PeakSpin dashboard: upute za Claude Code
 
-Admin panel za PeakSpin (Next.js 16 + shadcn/ui): pravila (RuleSet) za Peaks, Spin Yamb, FreeCell, Spider i Kockice, nivoi, simulacija, mečevi, nagrade, misije, sezone, turniri, kontakt.
+Admin panel za PeakSpin (Next.js 16 + shadcn/ui): pravila (RuleSet) za Peaks, Spin Yamb, FreeCell, Spider i Kockice, nivoi, kampanje i priča, simulacija, mečevi, nagrade, misije, sezone, turniri, kontakt.
 Komunikacija je na bosanskom. Kod i nazivi mogu biti na engleskom, komentari su na bosanskom.
 
 Ovo je jedan od četiri odvojena repozitorija: `app`, `backend`, `dashboard`, `website`. Lokalno stoje jedan pored drugog.
@@ -28,6 +28,7 @@ pnpm lint
 - Sezone prikazuju poredak po rang listi: TriPeaks, Golf, Piramida, Mahjong, FreeCell, Kockice, Spider, Spin Yamb.
 - Editor nivoa postavlja i prepreke (PLAN A1.11): alat Ključ i Džoker, a za kartu prepreku (lanac, led, bomba, lokot boje) i bonus (zlatna, sat). Na stolu se vide oznake ⛓ ❄ 💣 ♥/♠ ★ ⏱.
 - Nivoi imaju način igre (TriPeaks, Golf, Piramida, Mahjong). Za Golf, Piramidu i Mahjong (Toranj, 72) editor nudi standardni raspored (`standardTiles` iz rules-schema). Turnir za Peaks bira način.
+- Kampanje (PLAN A8, `/campaigns`, `/campaigns/[id]`): po jedna objavljena za svaku igru. Editor uređuje poglavlja (naziv, ★ za ulaz, nagrada sa pomoćima, uvod i kraj priče), nivoe (raspored iz editora nivoa za Peaks/Mahjong sa prikazom, seed za FreeCell/Spider, izmjena pravila kao JSON spojen sa pravilima kampanje igre, do 3 cilja sa tekstom kao u aplikaciji, replika prije nivoa) i redoslijed. "Simuliraj" (`suggestLevelGoals` u `simulate.ts`) zove iste funkcije kao `pnpm gen:campaign` (`suggest*Goals` iz `packages/bots`). Snimanje = nacrt (nova verzija), "Objavi" ga daje igračima; nivo kojem se promijene pravila, seed ili raspored dobije novu verziju sam. Priča se uređuje u `src/components/story-editor.tsx` (pregled kao u aplikaciji).
 - Kontakt: poruke sa web stranice (nove / riješene / sve), odgovor otvara mail klijent, brisanje.
 - Nagrade, Misije, Sezone: svaka izmjena je nova verzija u backendu (`Setting`) i važi odmah. Sezone prikazuju i poredak tekuće / prošle sezone (`GET /season`).
 - Next 16 ima svoja pravila (vidi `AGENTS.md` i `node_modules/next/dist/docs`). `cacheComponents` je isključen.

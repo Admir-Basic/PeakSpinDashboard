@@ -22,7 +22,9 @@ const METRIC_HELP: Record<(typeof METRICS)[number], string> = {
   spinYambFirstRoll: 'Jamb u prvoj vrtnji runde',
   raceWins: 'pobjede u online/LAN utrci',
   score: 'partije sa bodovima ≥ `param` (opciono samo `gameId`)',
-  campaignStars: 'nove zvjezdice u kampanji',
+  campaignStars: 'nove zvjezdice u kampanji (opciono samo `gameId`)',
+  campaignChapters: 'završena poglavlja kampanje (svako jednom)',
+  campaignPerfect: 'nivoi kampanje sa prve 3★ (svaki jednom)',
 };
 
 /** Misije (dnevne/sedmične), dostignuća i sedmični grupni izazov. Svaka izmjena je nova verzija. */

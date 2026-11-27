@@ -49,3 +49,7 @@ export function validateRules(game: GameId, rules: unknown): { ok: boolean; issu
   }
   return { ok: r.success, issues, list };
 }
+
+/** Igre sa kampanjom (PLAN A8): Mahjong je posebna kampanja, a pravila uzima od Peaksa. */
+export const CAMPAIGN_GAME_NAME: Record<string, string> = { peaks: 'Peaks', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Spin Yamb' };
+export const campaignEngine = (game: string): GameId => (game === 'mahjong' ? 'peaks' : (game as GameId));

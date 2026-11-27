@@ -1,6 +1,6 @@
 'use server';
 
-import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb } from '@peakspin/bots';
+import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestFreeCellGoals, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
 import { FreeCellRulesSchema, KockiceRulesSchema, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
@@ -160,4 +160,27 @@ export async function simulateSpider(rulesInput: unknown, runs = 100): Promise<S
     p90Score: quantile(scores, 0.9),
     ms: Date.now() - t0,
   };
+}
+
+// ─────────────────────────── kampanje (PLAN A8.4) ───────────────────────────
+
+export interface LevelSuggestion {
+  goals: { metric: string; op: 'gte' | 'lte'; value: number }[];
+  summary: string[];
+  ms: number;
+}
+
+/**
+ * "Simuliraj" na nivou kampanje: pravila kampanje igre + izmjena nivoa, bot odigra nivo i predloži ciljeve
+ * (iste funkcije kao `pnpm gen:campaign`, pa su prijedlozi isti kao za generisane nivoe).
+ */
+export async function suggestLevelGoals(game: string, rulesInput: unknown, level: { id: string; seed?: string }, layoutInput?: unknown): Promise<LevelSuggestion> {
+  const t0 = Date.now();
+  let s: { goals: LevelSuggestion['goals']; summary: string[] };
+  if (game === 'peaks' || game === 'mahjong') s = suggestPeaksGoals(PeaksRulesSchema.parse(rulesInput), PeaksLayoutSchema.parse(layoutInput), 200, `admin-${level.id}`);
+  else if (game === 'freecell') s = suggestFreeCellGoals(FreeCellRulesSchema.parse(rulesInput), level.seed ?? 'admin');
+  else if (game === 'spider') s = suggestSpiderGoals(SpiderRulesSchema.parse(rulesInput), level.seed ?? 'admin');
+  else if (game === 'kockice') s = suggestKockiceGoals(KockiceRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
+  else s = suggestSpinYambGoals(SpinYambRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
+  return { goals: s.goals, summary: s.summary, ms: Date.now() - t0 };
 }

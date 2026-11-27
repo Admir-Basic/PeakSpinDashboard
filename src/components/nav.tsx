@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarRange, Coins, Gauge, Grid3x3, LogOut, Mail, ScrollText, Target, Trophy } from 'lucide-react';
+import { CalendarRange, Coins, Gauge, Grid3x3, LogOut, Mail, Map, ScrollText, Target, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/login/actions';
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: '/', label: 'Pregled', icon: Gauge },
   { href: '/rulesets', label: 'Pravila (RuleSet)', icon: ScrollText },
   { href: '/layouts', label: 'Nivoi (Peaks)', icon: Grid3x3 },
+  { href: '/campaigns', label: 'Kampanje', icon: Map },
   { href: '/rewards', label: 'Nagrade', icon: Coins },
   { href: '/missions', label: 'Misije', icon: Target },
   { href: '/tournaments', label: 'Turniri', icon: Trophy },

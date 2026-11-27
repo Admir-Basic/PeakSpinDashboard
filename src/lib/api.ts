@@ -138,3 +138,30 @@ export interface ContactMessageDto {
 export const listContact = async (status?: 'new' | 'done') => call<ContactMessageDto[]>('GET', `/admin/contact${status ? `?status=${status}` : ''}`);
 export const setContactStatus = async (id: string, status: 'new' | 'done') => call<ContactMessageDto>('PATCH', `/admin/contact/${encodeURIComponent(id)}`, { status });
 export const deleteContact = async (id: string) => call<{ ok: true }>('DELETE', `/admin/contact/${encodeURIComponent(id)}`);
+
+// ─────────────────────────── kampanje (PLAN A8) ───────────────────────────
+
+export interface CampaignRowDto {
+  id: string;
+  game: string;
+  version: number;
+  status: 'draft' | 'published' | 'archived';
+  name: { bs: string; en: string };
+  chapters: number;
+  levels: number;
+  updatedAt: string;
+  publishedAt?: string;
+}
+export interface StoredCampaignDto {
+  id: string;
+  game: string;
+  version: number;
+  status: 'draft' | 'published' | 'archived';
+  campaign: unknown;
+  updatedAt: string;
+  publishedAt?: string;
+}
+export const listCampaigns = async () => call<CampaignRowDto[]>('GET', '/admin/campaigns');
+export const getCampaign = async (id: string) => call<{ current: StoredCampaignDto; versions: Omit<StoredCampaignDto, 'campaign'>[] }>('GET', `/admin/campaigns/${encodeURIComponent(id)}`);
+export const saveCampaign = async (campaign: { id: string }) => call<StoredCampaignDto>('PUT', `/admin/campaigns/${encodeURIComponent(campaign.id)}`, campaign);
+export const publishCampaign = async (id: string) => call<StoredCampaignDto>('POST', `/admin/campaigns/${encodeURIComponent(id)}/publish`);
