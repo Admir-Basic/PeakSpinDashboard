@@ -1,0 +1,35 @@
+@AGENTS.md
+
+# PeakSpin dashboard: upute za Claude Code
+
+Admin panel za PeakSpin (Next.js 16 + shadcn/ui): pravila (RuleSet) za Peaks, Spin Yamb, FreeCell, Spider i Kockice, nivoi, simulacija, mečevi, nagrade, misije, sezone, turniri, kontakt.
+Komunikacija je na bosanskom. Kod i nazivi mogu biti na engleskom, komentari su na bosanskom.
+
+Ovo je jedan od četiri odvojena repozitorija: `app`, `backend`, `dashboard`, `website`. Lokalno stoje jedan pored drugog.
+
+## Zajednički paketi (kopija!)
+`packages/` je kopija zajedničkih paketa (ista u `app/packages` i `backend/packages`). Kopije moraju biti identične.
+Poslije izmjene u `packages/`: `pnpm shared:push`; provjera: `pnpm shared:check`. Šeme pravila su u `packages/rules-schema` (Zod, `.meta(m(...))`).
+
+## Komande
+```bash
+pnpm install
+pnpm dev           # http://localhost:3100 (treba backend: u ../backend `pnpm start`)
+pnpm build && pnpm start
+pnpm typecheck
+pnpm lint
+```
+
+## Bitne napomene
+- Dashboard priča samo sa admin API-jem backenda (`/admin/*`, header `x-admin-token`). Server akcije su u `src/lib/api.ts`, pa token nikad ne ide u browser. Env: `GAME_SERVER_HTTP`, `ADMIN_TOKEN` (vidi `.env.example`).
+- Prijava: `DASHBOARD_PASSWORD` (+ opcionalno `DASHBOARD_SECRET`). `src/proxy.ts` (Next 16 "proxy" = nekadašnji middleware) vodi sve bez sesije na `/login`; `src/lib/session.ts` potpisuje kolačić (HMAC, 12 h). Bez lozinke je u razvoju otvoren, a u produkciji zaključan. `call()` u `api.ts` još jednom provjerava sesiju.
+- Forme pravila nastaju iz Zod šema (`z.toJSONSchema`) kroz `src/components/schema-form.tsx`. Novi parametar u šemi se sam pojavi u formi.
+- Simulacija (`src/lib/simulate.ts`) vrti `packages/bots` na Node strani (bot igra sve načine Peaksa, Spin Yamb, FreeCell i Kockice (upisuje na 350+ bodova poteza); FreeCell bot prvo traži rješenje (`planFreeCell`, best-first) i rješava ~90% dijeljenja, najviše 200 partija po simulaciji).
+- Sezone prikazuju poredak po rang listi: TriPeaks, Golf, Piramida, Mahjong, FreeCell, Kockice, Spider, Spin Yamb.
+- Editor nivoa postavlja i prepreke (PLAN A1.11): alat Ključ i Džoker, a za kartu prepreku (lanac, led, bomba, lokot boje) i bonus (zlatna, sat). Na stolu se vide oznake ⛓ ❄ 💣 ♥/♠ ★ ⏱.
+- Nivoi imaju način igre (TriPeaks, Golf, Piramida, Mahjong). Za Golf, Piramidu i Mahjong (Toranj, 72) editor nudi standardni raspored (`standardTiles` iz rules-schema). Turnir za Peaks bira način.
+- Kontakt: poruke sa web stranice (nove / riješene / sve), odgovor otvara mail klijent, brisanje.
+- Nagrade, Misije, Sezone: svaka izmjena je nova verzija u backendu (`Setting`) i važi odmah. Sezone prikazuju i poredak tekuće / prošle sezone (`GET /season`).
+- Next 16 ima svoja pravila (vidi `AGENTS.md` i `node_modules/next/dist/docs`). `cacheComponents` je isključen.
+- Ikonice (`src/app/icon.svg`, `apple-icon.png`, `favicon.ico`, `public/logo.svg`) pravi `pnpm gen:icons` u `../app`.
+- Postojeći lint nalazi (`no-explicit-any` u `api.ts`, `set-state-in-effect` u `lang.tsx`, neke stranice) su stari; nove datoteke drže lint čistim.

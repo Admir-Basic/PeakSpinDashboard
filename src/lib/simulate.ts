@@ -1,0 +1,163 @@
+'use server';
+
+import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb } from '@peakspin/bots';
+import { FreeCellRulesSchema, KockiceRulesSchema, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
+
+const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+const quantile = (xs: number[], q: number) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(q * s.length))] ?? 0;
+};
+
+export interface SpinSimResult {
+  runs: number;
+  perRound: { round: number; goal: number; goalRate: number; avgScore: number }[];
+  avgTotal: number;
+  p50Total: number;
+  p90Total: number;
+  allGoalsRate: number;
+  ms: number;
+}
+
+/** Bot odigra N partija Spin Yamba sa ovim pravilima (isto kao `pnpm simulate`). */
+export async function simulateSpinYamb(rulesInput: unknown, runs = 300): Promise<SpinSimResult> {
+  const rules = SpinYambRulesSchema.parse(rulesInput);
+  const t0 = Date.now();
+  const n = Math.min(2000, Math.max(10, Math.round(runs)));
+  const res = Array.from({ length: n }, (_, i) => playSpinYamb(rules, `admin-sim-${i}`).result);
+  const perRound = Array.from({ length: rules.rounds.count }, (_, r) => {
+    const rs = res.map((x) => x.rounds[r]).filter((x) => x !== undefined);
+    return { round: r + 1, goal: rs[0]?.goal ?? 0, goalRate: avg(rs.map((x) => (x.goalReached ? 1 : 0))), avgScore: avg(rs.map((x) => x.score)) };
+  });
+  const totals = res.map((x) => x.totalScore);
+  return {
+    runs: n,
+    perRound,
+    avgTotal: avg(totals),
+    p50Total: quantile(totals, 0.5),
+    p90Total: quantile(totals, 0.9),
+    allGoalsRate: avg(res.map((x) => (x.goalsReached === rules.rounds.count ? 1 : 0))),
+    ms: Date.now() - t0,
+  };
+}
+
+export interface PeaksSimResult {
+  runs: number;
+  winRate: number;
+  avgScore: number;
+  p50Score: number;
+  p90Score: number;
+  avgMaxStreak: number;
+  endReasons: Record<string, number>;
+  /** prijedlog pragova zvjezdica: 1★ ≈ p25, 2★ ≈ p50, 3★ ≈ p90 */
+  suggestedStars: [number, number, number];
+  ms: number;
+}
+
+/** Bot (5 % pogrešnih dodira) odigra N partija nivoa sa ovim pravilima. */
+export async function simulatePeaks(rulesInput: unknown, layoutInput: unknown, runs = 200): Promise<PeaksSimResult> {
+  const rules = PeaksRulesSchema.parse(rulesInput);
+  const layout = PeaksLayoutSchema.parse(layoutInput);
+  const t0 = Date.now();
+  const n = Math.min(1000, Math.max(10, Math.round(runs)));
+  const res = Array.from({ length: n }, (_, i) => playPeaks(rules, layout, `admin-sim-${layout.id}-${i}`, { mistakeRate: 0.05 }).result);
+  const scores = res.map((r) => r.score);
+  const endReasons: Record<string, number> = {};
+  for (const r of res) endReasons[r.endReason] = (endReasons[r.endReason] ?? 0) + 1;
+  const round100 = (x: number) => Math.round(x / 100) * 100;
+  return {
+    runs: n,
+    winRate: avg(res.map((r) => (r.cleared ? 1 : 0))),
+    avgScore: avg(scores),
+    p50Score: quantile(scores, 0.5),
+    p90Score: quantile(scores, 0.9),
+    avgMaxStreak: avg(res.map((r) => r.maxStreak)),
+    endReasons,
+    suggestedStars: [round100(quantile(scores, 0.25)), round100(quantile(scores, 0.5)), round100(quantile(scores, 0.9))],
+    ms: Date.now() - t0,
+  };
+}
+
+export interface FreeCellSimResult {
+  runs: number;
+  solveRate: number;
+  avgScore: number;
+  p50Score: number;
+  p90Score: number;
+  avgHomeCards: number;
+  ms: number;
+}
+
+/** Bot (pretraga rješenja, pa pohlepno) odigra N FreeCell partija; ~0,4 s po partiji, pa je limit niži. */
+export async function simulateFreeCell(rulesInput: unknown, runs = 200): Promise<FreeCellSimResult> {
+  const rules = FreeCellRulesSchema.parse(rulesInput);
+  const t0 = Date.now();
+  const n = Math.min(200, Math.max(10, Math.round(runs)));
+  const res = Array.from({ length: n }, (_, i) => playFreeCell(rules, `admin-sim-${i}`).result);
+  const scores = res.map((r) => r.score);
+  return {
+    runs: n,
+    solveRate: avg(res.map((r) => (r.solved ? 1 : 0))),
+    avgScore: avg(scores),
+    p50Score: quantile(scores, 0.5),
+    p90Score: quantile(scores, 0.9),
+    avgHomeCards: avg(res.map((r) => r.homeCards)),
+    ms: Date.now() - t0,
+  };
+}
+
+export interface KockiceSimResult {
+  runs: number;
+  targetRate: number;
+  avgScore: number;
+  p50Score: number;
+  p90Score: number;
+  avgBusts: number;
+  ms: number;
+}
+
+/** Bot (upiše na 350+ bodova poteza) odigra N partija Kockica: koliko često dostigne cilj i prosjek bodova. */
+export async function simulateKockice(rulesInput: unknown, runs = 300): Promise<KockiceSimResult> {
+  const rules = KockiceRulesSchema.parse(rulesInput);
+  const t0 = Date.now();
+  const n = Math.min(2000, Math.max(10, Math.round(runs)));
+  const res = Array.from({ length: n }, (_, i) => playKockice(rules, `admin-sim-${i}`).result);
+  const scores = res.map((r) => r.score);
+  return {
+    runs: n,
+    targetRate: avg(res.map((r) => (r.targetReached ? 1 : 0))),
+    avgScore: avg(scores),
+    p50Score: quantile(scores, 0.5),
+    p90Score: quantile(scores, 0.9),
+    avgBusts: avg(res.map((r) => r.busts)),
+    ms: Date.now() - t0,
+  };
+}
+
+export interface SpiderSimResult {
+  runs: number;
+  solveRate: number;
+  avgRuns: number;
+  avgScore: number;
+  p50Score: number;
+  p90Score: number;
+  ms: number;
+}
+
+/** Pohlepni bot odigra N partija Spidera (rješavanje bota je donja granica za ljude). */
+export async function simulateSpider(rulesInput: unknown, runs = 100): Promise<SpiderSimResult> {
+  const rules = SpiderRulesSchema.parse(rulesInput);
+  const t0 = Date.now();
+  const n = Math.min(300, Math.max(5, Math.round(runs)));
+  const res = Array.from({ length: n }, (_, i) => playSpider(rules, `admin-sim-${i}`).result);
+  const scores = res.map((r) => r.score);
+  return {
+    runs: n,
+    solveRate: avg(res.map((r) => (r.solved ? 1 : 0))),
+    avgRuns: avg(res.map((r) => r.runs)),
+    avgScore: avg(scores),
+    p50Score: quantile(scores, 0.5),
+    p90Score: quantile(scores, 0.9),
+    ms: Date.now() - t0,
+  };
+}
