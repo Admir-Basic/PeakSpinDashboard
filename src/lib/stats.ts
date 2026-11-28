@@ -21,26 +21,26 @@ export const PLATFORM_NAME: Record<string, string> = { android: 'Android', ios: 
 
 /** dugmad u prodavnici (ključ `vrsta:stavka` iz aplikacije) */
 const SHOP_ITEM: Record<string, string> = {
-  'coins:energy1': '+1 ⚡ za coinse',
+  'coins:energy1': '⚡ paket za coinse',
   'coins:energyRefill': 'Puna ⚡ za coinse',
   'coins:hints3': '3 💡 za coinse',
   'coins:unlimited1h': '∞ ⚡ 1 h za coinse',
-  'store:energy10': '10 ⚡ (store)',
-  'store:energy30': '30 ⚡ (store)',
+  'store:energy10': 'Manji paket ⚡ (store)',
+  'store:energy30': 'Veći paket ⚡ (store)',
   'store:hints5': '5 💡 (store)',
   'store:hints15': '15 💡 (store)',
   'store:hints40': '40 💡 (store)',
   'store:noAds': 'Bez reklama (store)',
   'store:starter': 'Početni paket (store)',
   'store:unlimited1h': '∞ ⚡ (store)',
-  'ad:energy': '▶ reklama za +1 ⚡',
+  'ad:energy': '▶ reklama za ⚡',
   'ad:hints': '▶ reklama za 💡',
   'ad:coins2x': '▶ reklama za 2× coinse',
 };
 export const shopItemName = (key: string) => SHOP_ITEM[key] ?? key;
 export const STORE_PRODUCT_NAME = (k: string) => (SHOP_ITEM[`store:${k}`] ?? k).replace(' (store)', '');
 export const COIN_ITEM_NAME = (k: string) => (SHOP_ITEM[`coins:${k}`] ?? k).replace(' za coinse', '');
-export const AD_KIND_NAME: Record<string, string> = { energy: '+1 ⚡', hints: '+1 💡', coins2x: '2× coinsi' };
+export const AD_KIND_NAME: Record<string, string> = { energy: '⚡', hints: '+1 💡', coins2x: '2× coinsi' };
 
 /** otkud je prodavnica otvorena */
 const SHOP_FROM: Record<string, string> = {
