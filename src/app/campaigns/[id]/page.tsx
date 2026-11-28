@@ -10,8 +10,7 @@ import {
   type CampaignGoal,
   type CampaignLevel,
 } from '@peakspin/rules-schema';
-import { ArrowDown, ArrowLeft, ArrowUp, FlaskConical, Plus, Rocket, Save, Trash2 } from 'lucide-react';
-import Link from 'next/link';
+import { ArrowDown, ArrowUp, FlaskConical, Plus, Rocket, Save, Trash2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -26,6 +25,8 @@ import { currentRules, getCampaign, listLayouts, publishCampaign, saveCampaign, 
 import { fmt } from '@/lib/format';
 import { CAMPAIGN_GAME_NAME, STATUS_NAME, campaignEngine, defaultRules, rulesSchema } from '@/lib/rules';
 import { suggestLevelGoals, type LevelSuggestion } from '@/lib/simulate';
+import { PageHeader } from '@/components/page-header';
+import { Dropdown } from '@/components/ui/dropdown';
 
 type Sel = { ci: number; li: number } | null;
 type LayoutRow = { id: string; name: { bs: string }; variant?: string; version: number; tiles: { x: number; y: number; z: number; id: string; kind: 'card' | 'key' | 'wild' }[] };
@@ -130,28 +131,30 @@ export default function CampaignEditor() {
 
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/campaigns" className="text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-5" />
-        </Link>
-        <h1 className="text-2xl font-bold">{c.name.bs}</h1>
-        <Badge variant="outline">{CAMPAIGN_GAME_NAME[c.game]}</Badge>
-        <Badge variant={stored.status === 'published' ? 'default' : 'secondary'}>
-          v{stored.version} · {STATUS_NAME[stored.status]}
-        </Badge>
-        {dirty && <Badge variant="destructive">nesačuvano</Badge>}
-        <span className="text-sm text-muted-foreground">
-          {c.chapters.length} poglavlja · {totalLevels} nivoa · ★ {totalLevels * 3}
-        </span>
-        <div className="ml-auto flex gap-2">
-          <Button variant="outline" disabled={busy || !dirty || !check.ok} onClick={save}>
-            <Save /> Sačuvaj nacrt
-          </Button>
-          <Button disabled={busy || dirty || stored.status !== 'draft'} onClick={publish}>
-            <Rocket /> Objavi
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: '/campaigns', label: 'Kampanje' }}
+        title={c.name.bs}
+        badge={
+          <>
+            <Badge variant="outline">{CAMPAIGN_GAME_NAME[c.game]}</Badge>
+            <Badge variant={stored.status === 'published' ? 'default' : 'secondary'}>
+              v{stored.version} · {STATUS_NAME[stored.status]}
+            </Badge>
+            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+          </>
+        }
+        description={`${c.chapters.length} poglavlja · ${totalLevels} nivoa · ★ ${totalLevels * 3}`}
+        actions={
+          <>
+            <Button variant="outline" disabled={busy || !dirty || !check.ok} onClick={save}>
+              <Save /> Sačuvaj nacrt
+            </Button>
+            <Button disabled={busy || dirty || stored.status !== 'draft'} onClick={publish}>
+              <Rocket /> Objavi
+            </Button>
+          </>
+        }
+      />
 
       {(check.list.length > 0 || serverIssues.length > 0) && (
         <Card className="border-destructive">
@@ -232,7 +235,7 @@ export default function CampaignEditor() {
           </Button>
         </div>
 
-        <div className="sticky top-4">
+        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
           {level && sel ? (
             <LevelPanel
               key={`${sel.ci}-${sel.li}`}
@@ -460,13 +463,13 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
         {peaksLike && (
           <div className="grid gap-2">
             <Field label="Raspored (iz editora nivoa)">
-              <select className="h-9 rounded-md border bg-background px-2 text-sm text-foreground" value={level.layoutId ?? ''} onChange={(e) => onChange((l) => void (l.layoutId = e.target.value))}>
-                {pool.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name.bs} ({l.id}, {l.tiles.length} pločica)
-                  </option>
-                ))}
-              </select>
+              <Dropdown
+                className="w-full"
+                value={level.layoutId ?? null}
+                onChange={(v) => onChange((l) => void (l.layoutId = v))}
+                placeholder="Izaberi raspored"
+                options={pool.map((l) => ({ value: l.id, label: `${l.name.bs} (${l.id}, ${l.tiles.length} pločica)` }))}
+              />
             </Field>
             {layout && (
               <div className="rounded-md border p-2">
@@ -514,15 +517,16 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
           {level.goals.map((g, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2 rounded-md bg-muted/40 p-2 text-sm">
               <span className="w-10 text-amber-500">{'★'.repeat(i + 1)}</span>
-              <select className="h-8 rounded-md border bg-background px-2" value={g.metric} onChange={(e) => setGoal(i, { metric: e.target.value })}>
-                {metrics.map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
-              <select className="h-8 rounded-md border bg-background px-2" value={g.op} onChange={(e) => setGoal(i, { op: e.target.value as 'gte' | 'lte' })}>
-                <option value="gte">najmanje (≥)</option>
-                <option value="lte">najviše (≤)</option>
-              </select>
+              <Dropdown value={g.metric} onChange={(v) => setGoal(i, { metric: v })} options={metrics.map((m) => ({ value: m, label: m }))} aria-label="Metrika" />
+              <Dropdown
+                value={g.op}
+                onChange={(v) => setGoal(i, { op: v })}
+                options={[
+                  { value: 'gte' as const, label: 'najmanje (≥)' },
+                  { value: 'lte' as const, label: 'najviše (≤)' },
+                ]}
+                aria-label="Uslov"
+              />
               <Input className="h-8 w-28" type="number" value={g.value} onChange={(e) => setGoal(i, { value: Number(e.target.value) || 0 })} />
               <span className="flex-1 text-xs text-muted-foreground">{goalText(g, 'bs', fmt)}</span>
               <Button size="icon-xs" variant="ghost" disabled={level.goals.length === 1} onClick={() => onChange((l) => void l.goals.splice(i, 1))}>

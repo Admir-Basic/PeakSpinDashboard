@@ -8,8 +8,7 @@ import {
   roundGoal,
   type SpinYambRules,
 } from '@peakspin/rules-schema';
-import { ArrowLeft, Rocket, Save } from 'lucide-react';
-import Link from 'next/link';
+import { Rocket, Save } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -25,6 +24,8 @@ import { getRuleSet, publishRuleSet, updateRuleSet, type RuleSetDto, type Target
 import { fmt } from '@/lib/format';
 import { useLang } from '@/lib/lang';
 import { GAME_NAME, MODES, MODE_NAME, STATUS_NAME, jsonSchema, validateRules } from '@/lib/rules';
+import { PageHeader } from '@/components/page-header';
+import { Dropdown } from '@/components/ui/dropdown';
 
 export default function RuleSetEditor() {
   const { id } = useParams<{ id: string }>();
@@ -87,27 +88,31 @@ export default function RuleSetEditor() {
   if (!rs || !rules || !check) return <p className="text-muted-foreground">Učitavam…</p>;
 
   return (
-    <div className="grid max-w-7xl gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/rulesets" className="text-muted-foreground hover:text-foreground">
-          <ArrowLeft />
-        </Link>
-        <Input className="h-9 w-80 text-lg font-semibold" value={name} onChange={(e) => (setName(e.target.value), setDirty(true))} />
-        <Badge variant="outline">{GAME_NAME[game]}</Badge>
-        <Badge variant={rs.status === 'published' ? 'default' : 'secondary'}>
-          {STATUS_NAME[rs.status]} v{rs.version}
-        </Badge>
-        {dirty && <Badge variant="destructive">nesačuvano</Badge>}
-        <div className="ml-auto flex gap-2">
-          <Button variant="outline" disabled={busy || !check.ok || !dirty} onClick={save}>
-            <Save /> {rs.status === 'published' ? 'Sačuvaj kao novu verziju' : 'Sačuvaj nacrt'}
-          </Button>
-          <Button disabled={busy || dirty || rs.status !== 'draft' || !check.ok} onClick={publish} title={rs.status !== 'draft' ? 'Objavljuje se nacrt' : dirty ? 'Prvo sačuvaj' : ''}>
-            <Rocket /> Objavi
-          </Button>
-        </div>
-      </div>
-      {rs.status === 'published' && <p className="text-sm text-muted-foreground">Objavljena verzija se ne mijenja. Čuvanje izmjena pravi nacrt v{rs.version + 1}, a v{rs.version} važi dok se nacrt ne objavi.</p>}
+    <div className="grid gap-5">
+      <PageHeader
+        back={{ href: '/rulesets', label: 'Pravila' }}
+        title={<Input className="h-9 w-80 text-lg font-semibold" value={name} onChange={(e) => (setName(e.target.value), setDirty(true))} aria-label="Naziv" />}
+        badge={
+          <>
+            <Badge variant="outline">{GAME_NAME[game]}</Badge>
+            <Badge variant={rs.status === 'published' ? 'default' : 'secondary'}>
+              {STATUS_NAME[rs.status]} v{rs.version}
+            </Badge>
+            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+          </>
+        }
+        description={rs.status === 'published' ? `Objavljena verzija se ne mijenja. Čuvanje izmjena pravi nacrt v${rs.version + 1}, a v${rs.version} važi dok se nacrt ne objavi.` : undefined}
+        actions={
+          <>
+            <Button variant="outline" disabled={busy || !check.ok || !dirty} onClick={save}>
+              <Save /> {rs.status === 'published' ? 'Sačuvaj kao novu verziju' : 'Sačuvaj nacrt'}
+            </Button>
+            <Button disabled={busy || dirty || rs.status !== 'draft' || !check.ok} onClick={publish} title={rs.status !== 'draft' ? 'Objavljuje se nacrt' : dirty ? 'Prvo sačuvaj' : ''}>
+              <Rocket /> Objavi
+            </Button>
+          </>
+        }
+      />
 
       {(!check.ok || serverIssues.length > 0) && (
         <Card className="border-destructive/60">
@@ -127,7 +132,7 @@ export default function RuleSetEditor() {
         </Card>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
         <div className="grid min-w-0 gap-5">
           <TargetCard target={target} onChange={(t) => (setTarget(t), setDirty(true))} />
           {game === 'spinyamb' && <GoalPresets rules={rules as SpinYambRules} onChange={change} />}
@@ -145,7 +150,7 @@ export default function RuleSetEditor() {
           </Tabs>
         </div>
 
-        <div className="grid content-start gap-5">
+        <div className="grid content-start gap-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <SimulationPanel game={game} rules={rules} valid={check.ok} />
           <Card>
             <CardHeader>
@@ -176,19 +181,16 @@ function TargetCard({ target, onChange }: { target: Target; onChange: (t: Target
         <CardTitle className="text-sm">Na šta se pravila odnose</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3 text-sm">
-        <select
-          className="h-8 rounded-md border bg-background px-2"
+        <Dropdown
           value={target.type}
-          onChange={(e) => {
-            const t = e.target.value as Target['type'];
-            onChange(t === 'global' ? { type: t } : t === 'modes' ? { type: t, modes: ['race'] } : t === 'event' ? { type: t, eventId: '' } : { type: t, presetKey: '' });
-          }}
-        >
-          <option value="global">Globalno (svi modovi)</option>
-          <option value="modes">Određeni modovi</option>
-          <option value="event">Event</option>
-          <option value="groupPreset">Preset za grupe</option>
-        </select>
+          onChange={(t) => onChange(t === 'global' ? { type: t } : t === 'modes' ? { type: t, modes: ['race'] } : t === 'event' ? { type: t, eventId: '' } : { type: t, presetKey: '' })}
+          options={[
+            { value: 'global' as Target['type'], label: 'Globalno (svi modovi)' },
+            { value: 'modes' as Target['type'], label: 'Određeni modovi' },
+            { value: 'event' as Target['type'], label: 'Event' },
+            { value: 'groupPreset' as Target['type'], label: 'Preset za grupe' },
+          ]}
+        />
         {target.type === 'modes' &&
           MODES.map((m) => (
             <label key={m} className="flex items-center gap-1">

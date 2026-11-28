@@ -14,6 +14,8 @@ import { Input } from '@/components/ui/input';
 import { listLayouts, saveLayout } from '@/lib/api';
 import { fmt, pct } from '@/lib/format';
 import { VARIANT_NAME } from '@/lib/rules';
+import { PageHeader } from '@/components/page-header';
+import { Dropdown } from '@/components/ui/dropdown';
 
 export default function LayoutsPage() {
   const router = useRouter();
@@ -52,8 +54,8 @@ export default function LayoutsPage() {
   };
 
   return (
-    <div className="grid max-w-6xl gap-6">
-      <h1 className="text-2xl font-bold">Nivoi (Peaks)</h1>
+    <div className="grid gap-5">
+      <PageHeader title="Nivoi (Peaks)" description="Rasporedi za TriPeaks, Golf, Piramidu i Mahjong: brza igra, utrka i kampanja. Klik na nivo otvara editor." />
       {error && <p className="text-destructive">{error}</p>}
       <Card>
         <CardHeader>
@@ -66,13 +68,7 @@ export default function LayoutsPage() {
           </label>
           <label className="grid gap-1 text-sm">
             Način
-            <select className="h-9 rounded-md border bg-background px-2" value={newVariant} onChange={(e) => setNewVariant(e.target.value as PeaksVariant)}>
-              {PEAKS_VARIANTS.map((v) => (
-                <option key={v} value={v}>
-                  {VARIANT_NAME[v]}
-                </option>
-              ))}
-            </select>
+            <Dropdown value={newVariant} onChange={(v) => setNewVariant(v)} options={PEAKS_VARIANTS.map((v) => ({ value: v, label: VARIANT_NAME[v] }))} />
           </label>
           <Button disabled={!newId.trim()} onClick={create}>
             <Plus /> Napravi
@@ -80,7 +76,7 @@ export default function LayoutsPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1900px]:grid-cols-5">
         {list?.map((l) => (
           <Link key={l.id} href={`/layouts/${l.id}`}>
             <Card className="transition hover:ring-2 hover:ring-primary/30">

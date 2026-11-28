@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getSeasonBoard, getSeasons, saveSeasons, type SeasonBoard } from '@/lib/api';
+import { PageHeader } from '@/components/page-header';
 
 const schema = z.toJSONSchema(SeasonRulesSchema, { unrepresentable: 'any', io: 'input' }) as JsonSchema;
 /** sezona ide po rang listi (BoardId): svaki način Peaksa i svaka igra posebno */
@@ -70,24 +71,27 @@ export default function SeasonsPage() {
   const previous = seasonOf(new Date(), -1);
 
   return (
-    <div className="grid max-w-6xl gap-5">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">Sezone</h1>
-        <Badge variant="outline">v{version}</Badge>
-        {dirty && <Badge variant="destructive">nesačuvano</Badge>}
-        <div className="ml-auto flex gap-2">
-          <Button variant="ghost" onClick={() => (setRules(structuredClone(DEFAULT_SEASON_RULES)), setDirty(true))}>
-            Default
-          </Button>
-          <Button disabled={busy || !dirty || !check.ok} onClick={save}>
-            <Save /> Sačuvaj
-          </Button>
-        </div>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Sezona je kalendarski mjesec (UTC). Bodovi su zbir najboljih rezultata u mjesecu (partije sa serverskim seedom, kao rang lista). Nagrade po mjestu server dijeli
-        jednom, prvim zahtjevom poslije kraja mjeseca.
-      </p>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Sezone"
+        badge={
+          <>
+            <Badge variant="outline">v{version}</Badge>
+            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+          </>
+        }
+        description={<>Sezona je kalendarski mjesec (UTC). Bodovi su zbir najboljih rezultata u mjesecu (partije sa serverskim seedom, kao rang lista). Nagrade po mjestu server dijeli jednom, prvim zahtjevom poslije kraja mjeseca.</>}
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => (setRules(structuredClone(DEFAULT_SEASON_RULES)), setDirty(true))}>
+              Default
+            </Button>
+            <Button disabled={busy || !dirty || !check.ok} onClick={save}>
+              <Save /> Sačuvaj
+            </Button>
+          </>
+        }
+      />
       <div className="grid gap-5 xl:grid-cols-2">
         <SchemaForm schema={schema} value={rules} onChange={(v) => (setRules(v), setDirty(true))} issues={check.issues} />
         <div className="grid content-start gap-4">

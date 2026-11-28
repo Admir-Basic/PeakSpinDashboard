@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { health, listMatches, resolveRules, type MatchSummary } from '@/lib/api';
 import { GAME_NAME, MODE_NAME, type GameId } from '@/lib/rules';
+import { PageHeader } from '@/components/page-header';
 
 type Active = { game: GameId; mode: string; id: string; version: number; name: string };
 
@@ -29,11 +30,14 @@ export default function Dashboard() {
     })();
   }, []);
 
-  return (
-    <div className="grid max-w-6xl gap-6">
-      <h1 className="text-2xl font-bold">Pregled</h1>
+  const games = [...new Set(active.map((a) => a.game))];
+  const modes = [...new Set(active.map((a) => a.mode))];
 
-      <div className="grid gap-4 md:grid-cols-3">
+  return (
+    <div className="grid gap-5">
+      <PageHeader title="Pregled" description="Stanje game servera, pravila koja trenutno važe po igri i modu, i zadnji online mečevi." />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(240px,1fr)_3fr]">
         <Card>
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Game server</CardTitle>
@@ -44,21 +48,44 @@ export default function Dashboard() {
             {!up && downMsg && <p className="text-xs text-muted-foreground">{downMsg}. Pokreni `pnpm server`.</p>}
           </CardContent>
         </Card>
-        <Card className="md:col-span-2">
+        <Card>
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Pravila koja trenutno važe</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-1 text-sm">
-            {active.map((a) => (
-              <div key={`${a.game}-${a.mode}`} className="flex justify-between gap-4">
-                <span>
-                  {GAME_NAME[a.game]} · {MODE_NAME[a.mode]}
-                </span>
-                <span className="text-muted-foreground">
-                  {a.name} <Badge variant="outline">v{a.version}</Badge>
-                </span>
-              </div>
-            ))}
+          <CardContent>
+            {/* igra × mod: koji RuleSet (i verzija) važi */}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Igra</TableHead>
+                  {modes.map((m) => (
+                    <TableHead key={m}>{MODE_NAME[m] ?? m}</TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {games.map((g) => (
+                  <TableRow key={g}>
+                    <TableCell className="font-medium">{GAME_NAME[g]}</TableCell>
+                    {modes.map((m) => {
+                      const a = active.find((x) => x.game === g && x.mode === m);
+                      return (
+                        <TableCell key={m} className="text-muted-foreground">
+                          {a ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              {a.name}
+                              <Badge variant="outline">v{a.version}</Badge>
+                            </span>
+                          ) : (
+                            '—'
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getRewards, saveRewards } from '@/lib/api';
+import { PageHeader } from '@/components/page-header';
 
 const schema = z.toJSONSchema(RewardRulesSchema, { unrepresentable: 'any', io: 'input' }) as JsonSchema;
 
@@ -57,21 +58,27 @@ export default function RewardsPage() {
   };
 
   return (
-    <div className="grid max-w-6xl gap-5">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">Nagrade</h1>
-        <Badge variant="outline">v{version}</Badge>
-        {dirty && <Badge variant="destructive">nesačuvano</Badge>}
-        <div className="ml-auto flex gap-2">
-          <Button variant="ghost" onClick={() => (setRules(structuredClone(DEFAULT_REWARD_RULES)), setDirty(true))}>
-            Default
-          </Button>
-          <Button disabled={busy || !dirty || !check.ok} onClick={save}>
-            <Save /> Sačuvaj
-          </Button>
-        </div>
-      </div>
-      <p className="text-sm text-muted-foreground">Coinsi su virtualna valuta i nikad se ne mijenjaju za novac. Nagrade dijeli samo server, poslije provjere replaya.</p>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Nagrade"
+        badge={
+          <>
+            <Badge variant="outline">v{version}</Badge>
+            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+          </>
+        }
+        description={<>Coinsi su virtualna valuta i nikad se ne mijenjaju za novac. Nagrade dijeli samo server, poslije provjere replaya.</>}
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => (setRules(structuredClone(DEFAULT_REWARD_RULES)), setDirty(true))}>
+              Default
+            </Button>
+            <Button disabled={busy || !dirty || !check.ok} onClick={save}>
+              <Save /> Sačuvaj
+            </Button>
+          </>
+        }
+      />
       {check.ok && (
         <Card>
           <CardHeader>

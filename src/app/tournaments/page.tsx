@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createTournament, getTournament, listTournaments, type TournamentDetailDto, type TournamentRow } from '@/lib/api';
 import { GAME_NAME, VARIANT_NAME } from '@/lib/rules';
+import { PageHeader } from '@/components/page-header';
 
 const STATUS: Record<TournamentRow['status'], string> = { upcoming: 'uskoro', open: 'otvoren', ended: 'završen' };
 
@@ -84,12 +85,16 @@ export default function TournamentsPage() {
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
-    <div className="grid max-w-6xl gap-5">
-      <h1 className="text-2xl font-bold">Turniri</h1>
-      <p className="text-sm text-muted-foreground">
-        Pri kreiranju server snimi seed (i nivo iz pool-a <code>quick</code> za Peaks) za svaki pokušaj, pa svi igraju iste rasporede. Pravila su objavljeni RuleSet za mod{' '}
-        <code>tournament</code> (ili ugrađena). Igraju samo registrovani; računa se najbolji pokušaj, a coinsi po mjestu se dijele kad turnir završi.
-      </p>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Turniri"
+        description={
+          <>
+            Pri kreiranju server snimi seed (i nivo iz pool-a <code>quick</code> za Peaks) za svaki pokušaj, pa svi igraju iste rasporede. Pravila su objavljeni RuleSet za mod{' '}
+            <code>tournament</code> (ili ugrađena). Igraju samo registrovani; računa se najbolji pokušaj, a coinsi po mjestu se dijele kad turnir završi.
+          </>
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -108,9 +113,9 @@ export default function TournamentsPage() {
             <Label>Naziv (en)</Label>
             <Input value={form.en} onChange={(e) => set('en', e.target.value)} placeholder="isto kao bs" />
           </div>
-          <div className="grid gap-1">
+          <div className="grid gap-1 lg:col-span-2">
             <Label>Igra</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {(['peaks', 'spinyamb', 'freecell', 'kockice', 'spider'] as const).map((g) => (
                 <Button key={g} type="button" variant={form.gameId === g ? 'default' : 'outline'} size="sm" onClick={() => set('gameId', g)}>
                   {GAME_NAME[g]}
@@ -119,9 +124,9 @@ export default function TournamentsPage() {
             </div>
           </div>
           {form.gameId === 'peaks' && (
-            <div className="grid gap-1">
+            <div className="grid gap-1 lg:col-span-2">
               <Label>Način (nivoi iz skupa brze igre)</Label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {PEAKS_VARIANTS.map((v) => (
                   <Button key={v} type="button" variant={form.variant === v ? 'default' : 'outline'} size="sm" onClick={() => set('variant', v)}>
                     {VARIANT_NAME[v]}

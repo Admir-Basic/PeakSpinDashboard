@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getMissions, saveMissions } from '@/lib/api';
+import { PageHeader } from '@/components/page-header';
 
 const schema = z.toJSONSchema(MissionRulesSchema, { unrepresentable: 'any', io: 'input' }) as JsonSchema;
 
@@ -67,23 +68,27 @@ export default function MissionsPage() {
   if (!rules) return <p className="text-muted-foreground">Učitavam…</p>;
 
   return (
-    <div className="grid max-w-6xl gap-5">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">Misije i dostignuća</h1>
-        <Badge variant="outline">v{version}</Badge>
-        {dirty && <Badge variant="destructive">nesačuvano</Badge>}
-        <div className="ml-auto flex gap-2">
-          <Button variant="ghost" onClick={() => (setRules(structuredClone(DEFAULT_MISSION_RULES)), setDirty(true))}>
-            Default
-          </Button>
-          <Button disabled={busy || !dirty || !check.ok} onClick={save}>
-            <Save /> Sačuvaj
-          </Button>
-        </div>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Napredak broji server iz provjerenih replaya. Nagrada se daje jednom kad brojač pređe cilj. Ne mijenjaj <code>id</code> misije u toku perioda: novi id počinje od nule.
-      </p>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Misije i dostignuća"
+        badge={
+          <>
+            <Badge variant="outline">v{version}</Badge>
+            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+          </>
+        }
+        description={<>Napredak broji server iz provjerenih replaya. Nagrada se daje jednom kad brojač pređe cilj. Ne mijenjaj <code>id</code> misije u toku perioda: novi id počinje od nule.</>}
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => (setRules(structuredClone(DEFAULT_MISSION_RULES)), setDirty(true))}>
+              Default
+            </Button>
+            <Button disabled={busy || !dirty || !check.ok} onClick={save}>
+              <Save /> Sačuvaj
+            </Button>
+          </>
+        }
+      />
       {check.dup && <p className="text-sm text-destructive">Id „{check.dup}“ se ponavlja.</p>}
       <Card>
         <CardHeader>

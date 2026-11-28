@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { economyStats, getPlayerEconomy, giftPlayer, searchPlayers, type EconomyStats, type PlayerEconomy, type PlayerRow } from '@/lib/api';
+import { PageHeader } from '@/components/page-header';
 
 /** Šta znači izvor u ledgeru (PLAN A9). */
 const SOURCE: Record<string, string> = {
@@ -74,22 +75,22 @@ export default function EconomyPage() {
   const total = (pred: (r: EconomyStats['rows'][number]) => boolean, key: 'count' | 'coins' | 'hints' | 'energy') => (stats?.rows ?? []).filter(pred).reduce((n, r) => n + r[key], 0);
 
   return (
-    <div className="grid max-w-6xl gap-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Ekonomija</h1>
-          <p className="text-sm text-muted-foreground">Energija, prodavnica, reklame i kupovine (PLAN A9). Brojke i cijene se mijenjaju u Nagradama.</p>
-        </div>
-        <div className="flex gap-1">
-          {DAYS.map((d) => (
-            <Button key={d} size="sm" variant={d === days ? 'default' : 'outline'} onClick={() => setDays(d)}>
-              {d === 1 ? 'Danas' : `${d} dana`}
-            </Button>
-          ))}
-        </div>
-      </div>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Ekonomija"
+        description="Energija, prodavnica, reklame i kupovine (PLAN A9). Brojke i cijene se mijenjaju u Nagradama."
+        actions={
+          <div className="flex gap-1 rounded-lg border bg-card p-1">
+            {DAYS.map((d) => (
+              <button key={d} onClick={() => setDays(d)} className={`rounded-md px-3 py-1 text-sm ${d === days ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
+                {d === 1 ? 'Danas' : `${d} dana`}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="⚡ potrošeno" value={-total((r) => ['energy-spend', 'energy-offline', 'energy-online'].includes(r.source), 'energy')} sub={`vraćeno ${total((r) => r.source === 'energy-refund', 'energy')}`} />
         <Stat label="▶ nagrađene reklame" value={total((r) => r.source === 'ad' || r.source === 'ad-double', 'count')} sub={`dupli coinsi ${total((r) => r.source === 'ad-double', 'coins')} 🪙`} />
         <Stat label="🛒 kupovine za coinse" value={total((r) => r.source === 'shop', 'count')} sub={`${-total((r) => r.source === 'shop', 'coins')} 🪙 potrošeno`} />

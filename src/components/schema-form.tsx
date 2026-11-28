@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { type Lang, useLang } from '@/lib/lang';
+import { Dropdown } from '@/components/ui/dropdown';
 
 /**
  * Forma iz JSON Scheme (z.toJSONSchema iz rules-schema, iste opcije kao `pnpm gen:json`).
@@ -80,7 +81,7 @@ export function SchemaForm({ schema, value, onChange, issues }: { schema: JsonSc
   const set = (path: Path, v: unknown) => onChange(setIn(value, path, v));
   const sections = Object.entries(schema.properties ?? {});
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid gap-4 xl:grid-cols-2 min-[1900px]:grid-cols-3">
       {sections.map(([key, sub]) => (
         <Section key={key} name={key} schema={sub} value={(value as Record<string, unknown>)?.[key]} path={[key]} set={set} issues={issues} />
       ))}
@@ -230,23 +231,13 @@ function Field(p: { schema: JsonSchema; value: unknown; path: Path; set: (p: Pat
   if (options) {
     return (
       <Row s={p.schema} name={p.name} lang={lang} errs={errs} compact={p.compact}>
-        <select
-          className="h-8 rounded-md border bg-background px-2 text-sm"
-          value={String(p.value ?? '')}
-          onChange={(e) => {
-            const raw = e.target.value;
-            const opt = options.find((o) => String(o) === raw);
-            p.set(p.path, opt);
-          }}
-        >
-          {/* neobavezno polje: prazno = nije postavljeno (inače bi select lažno pokazivao prvu opciju) */}
-          {(p.optional || p.value === undefined) && <option value="">—</option>}
-          {options.map((o) => (
-            <option key={String(o)} value={String(o)}>
-              {String(o)}
-            </option>
-          ))}
-        </select>
+        {/* neobavezno polje: "—" = nije postavljeno (inače bi meni lažno pokazivao prvu opciju) */}
+        <Dropdown
+          className="min-w-32"
+          value={p.value === undefined ? '__none' : String(p.value)}
+          onChange={(raw) => p.set(p.path, raw === '__none' ? undefined : options.find((o) => String(o) === raw))}
+          options={[...(p.optional || p.value === undefined ? [{ value: '__none', label: '—' }] : []), ...options.map((o) => ({ value: String(o), label: String(o) }))]}
+        />
       </Row>
     );
   }

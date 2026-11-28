@@ -1,66 +1,189 @@
 'use client';
 
-import { CalendarRange, Coins, Gauge, Grid3x3, LogOut, Mail, Map, ScrollText, ShoppingCart, Target, Trophy } from 'lucide-react';
+import {
+  CalendarRange,
+  Coins,
+  Gauge,
+  Grid3x3,
+  LogOut,
+  Mail,
+  Map,
+  Monitor,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ScrollText,
+  ShoppingCart,
+  Sun,
+  Target,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/login/actions';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLang } from '@/lib/lang';
+import { usePrefs, type Theme } from '@/lib/prefs';
 
-const ITEMS = [
-  { href: '/', label: 'Pregled', icon: Gauge },
-  { href: '/rulesets', label: 'Pravila (RuleSet)', icon: ScrollText },
-  { href: '/layouts', label: 'Nivoi (Peaks)', icon: Grid3x3 },
-  { href: '/campaigns', label: 'Kampanje', icon: Map },
-  { href: '/rewards', label: 'Nagrade', icon: Coins },
-  { href: '/economy', label: 'Ekonomija', icon: ShoppingCart },
-  { href: '/missions', label: 'Misije', icon: Target },
-  { href: '/tournaments', label: 'Turniri', icon: Trophy },
-  { href: '/seasons', label: 'Sezone', icon: CalendarRange },
-  { href: '/contact', label: 'Kontakt', icon: Mail },
+type Item = { href: string; label: string; icon: LucideIcon };
+const SECTIONS: { title: string; items: Item[] }[] = [
+  { title: '', items: [{ href: '/', label: 'Pregled', icon: Gauge }] },
+  {
+    title: 'Sadržaj',
+    items: [
+      { href: '/rulesets', label: 'Pravila (RuleSet)', icon: ScrollText },
+      { href: '/layouts', label: 'Nivoi (Peaks)', icon: Grid3x3 },
+      { href: '/campaigns', label: 'Kampanje', icon: Map },
+    ],
+  },
+  {
+    title: 'Igrači i nagrade',
+    items: [
+      { href: '/rewards', label: 'Nagrade', icon: Coins },
+      { href: '/economy', label: 'Ekonomija', icon: ShoppingCart },
+      { href: '/missions', label: 'Misije', icon: Target },
+      { href: '/tournaments', label: 'Turniri', icon: Trophy },
+      { href: '/seasons', label: 'Sezone', icon: CalendarRange },
+    ],
+  },
+  { title: 'Podrška', items: [{ href: '/contact', label: 'Kontakt', icon: Mail }] },
 ];
 
+const THEMES: { value: Theme; label: string; icon: LucideIcon }[] = [
+  { value: 'light', label: 'Svijetla', icon: Sun },
+  { value: 'system', label: 'Kao sistem', icon: Monitor },
+  { value: 'dark', label: 'Tamna', icon: Moon },
+];
+
+/** Sa tooltipom kad je sidebar sklopljen (vidi se samo ikonica). */
+function Hint({ show, label, children }: { show: boolean; label: string; children: React.ReactElement }) {
+  if (!show) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * Sidebar: grupe stranica, tema (svijetla / sistem / tamna), jezik labela iz šeme, odjava. Sklapa se na same
+ * ikonice (dugme dole ili Ctrl/Cmd + B); stanje i tema se pamte u kolačićima (`src/lib/prefs.tsx`).
+ */
 export function Nav() {
   const path = usePathname();
   const { lang, setLang } = useLang();
+  const { theme, setTheme, collapsed, toggleSidebar } = usePrefs();
   if (path === '/login') return null;
+  const nextTheme = THEMES[(THEMES.findIndex((t) => t.value === theme) + 1) % THEMES.length]!;
+  const ThemeIcon = THEMES.find((t) => t.value === theme)?.icon ?? Monitor;
+
   return (
-    <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r bg-background p-4">
-      <div className="mb-6 flex items-center gap-2.5 px-2">
+    <aside
+      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
+    >
+      <div className={`flex h-16 items-center gap-2.5 ${collapsed ? 'justify-center px-2' : 'px-4'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="" width={36} height={36} className="size-9 rounded-lg" />
-        <div>
-          <div className="text-lg leading-tight font-bold">PeakSpin</div>
-          <div className="text-xs text-muted-foreground">Admin</div>
-        </div>
+        <img src="/logo.svg" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg shadow-sm" />
+        {!collapsed && (
+          <div className="min-w-0">
+            <div className="text-[15px] leading-tight font-bold">
+              Peak<span className="text-gold">Spin</span>
+            </div>
+            <div className="text-xs text-muted-foreground">Admin</div>
+          </div>
+        )}
       </div>
-      <nav className="grid gap-1">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = href === '/' ? path === '/' : path.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-sm ${active ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
-            >
-              <Icon className="size-4" />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
-      <form action={logout} className="mt-auto">
-        <button type="submit" className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted">
-          <LogOut className="size-4" />
-          Odjava
-        </button>
-      </form>
-      <div className="mt-2 px-2 text-xs text-muted-foreground">
-        Labele polja:{' '}
-        {(['bs', 'en'] as const).map((l) => (
-          <button key={l} onClick={() => setLang(l)} className={`ml-1 rounded px-1.5 py-0.5 ${lang === l ? 'bg-muted font-semibold text-foreground' : ''}`}>
-            {l.toUpperCase()}
-          </button>
+
+      <nav className="flex-1 overflow-y-auto px-2 pb-2">
+        {SECTIONS.map((sec, si) => (
+          <div key={si} className="mt-3 first:mt-1">
+            {sec.title &&
+              (collapsed ? (
+                <div className="mx-3 mb-2 border-t border-sidebar-border" />
+              ) : (
+                <div className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{sec.title}</div>
+              ))}
+            <div className="grid gap-0.5">
+              {sec.items.map(({ href, label, icon: Icon }) => {
+                const active = href === '/' ? path === '/' : path.startsWith(href);
+                return (
+                  <Hint key={href} show={collapsed} label={label}>
+                    <Link
+                      href={href}
+                      aria-label={label}
+                      className={`group relative flex h-9 items-center gap-2.5 rounded-lg text-sm transition-colors ${collapsed ? 'justify-center' : 'px-3'} ${
+                        active ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground' : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
+                      }`}
+                    >
+                      {active && <span className="absolute top-1.5 bottom-1.5 left-0 w-1 rounded-r-full bg-gold" />}
+                      <Icon className={`size-[18px] shrink-0 ${active ? 'text-sidebar-primary' : ''}`} />
+                      {!collapsed && <span className="truncate">{label}</span>}
+                    </Link>
+                  </Hint>
+                );
+              })}
+            </div>
+          </div>
         ))}
+      </nav>
+
+      <div className="grid gap-1 border-t border-sidebar-border p-2">
+        {collapsed ? (
+          <Hint show label={`Tema: ${THEMES.find((t) => t.value === theme)?.label} (dodir: ${nextTheme.label.toLowerCase()})`}>
+            <button onClick={() => setTheme(nextTheme.value)} className="flex h-9 items-center justify-center rounded-lg text-sidebar-foreground/80 hover:bg-sidebar-accent/60" aria-label="Tema">
+              <ThemeIcon className="size-[18px]" />
+            </button>
+          </Hint>
+        ) : (
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-sidebar-accent/50 p-1">
+            {THEMES.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                onClick={() => setTheme(value)}
+                title={label}
+                className={`flex h-7 items-center justify-center gap-1 rounded-md text-xs transition-colors ${theme === value ? 'bg-background font-semibold text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                <Icon className="size-3.5" />
+              </button>
+            ))}
+          </div>
+        )}
+        {!collapsed && (
+          <div className="flex items-center justify-between px-2 py-1 text-xs text-muted-foreground">
+            <span>Labele polja</span>
+            <div className="flex gap-0.5">
+              {(['bs', 'en'] as const).map((l) => (
+                <button key={l} onClick={() => setLang(l)} className={`rounded px-1.5 py-0.5 ${lang === l ? 'bg-sidebar-accent font-semibold text-foreground' : 'hover:text-foreground'}`}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <form action={logout}>
+          <Hint show={collapsed} label="Odjava">
+            <button type="submit" className={`flex h-9 w-full items-center gap-2.5 rounded-lg text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent/60 ${collapsed ? 'justify-center' : 'px-3'}`}>
+              <LogOut className="size-[18px] shrink-0" />
+              {!collapsed && 'Odjava'}
+            </button>
+          </Hint>
+        </form>
+        <Hint show={collapsed} label="Proširi meni (Ctrl+B)">
+          <button
+            onClick={toggleSidebar}
+            className={`flex h-9 w-full items-center gap-2.5 rounded-lg text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground ${collapsed ? 'justify-center' : 'px-3'}`}
+            aria-label={collapsed ? 'Proširi meni' : 'Sklopi meni'}
+          >
+            {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px] shrink-0" />}
+            {!collapsed && (
+              <>
+                Sklopi meni <kbd className="ml-auto rounded border border-sidebar-border px-1 text-[10px]">Ctrl B</kbd>
+              </>
+            )}
+          </button>
+        </Hint>
       </div>
     </aside>
   );

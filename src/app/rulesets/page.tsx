@@ -13,6 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { createRuleSet, listRuleSets, type RuleSetDto } from '@/lib/api';
 import { targetText } from '@/lib/format';
 import { defaultRules, GAME_NAME, STATUS_NAME, type GameId } from '@/lib/rules';
+import { PageHeader } from '@/components/page-header';
+import { Dropdown } from '@/components/ui/dropdown';
 
 export default function RuleSetsPage() {
   const router = useRouter();
@@ -35,8 +37,8 @@ export default function RuleSetsPage() {
   };
 
   return (
-    <div className="grid max-w-6xl gap-6">
-      <h1 className="text-2xl font-bold">Pravila (RuleSet)</h1>
+    <div className="grid gap-5">
+      <PageHeader title="Pravila (RuleSet)" description="Pravila za svaku igru i mod. Objavljena verzija se ne mijenja: izmjena pravi nacrt, a igrači dobiju novu verziju tek kad se objavi." />
       {error && <p className="text-destructive">{error}</p>}
 
       <Card>
@@ -46,13 +48,18 @@ export default function RuleSetsPage() {
         <CardContent className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm">
             Igra
-            <select className="h-8 rounded-md border bg-background px-2" value={game} onChange={(e) => setGame(e.target.value as GameId)}>
-              <option value="spinyamb">Spin Yamb</option>
-              <option value="peaks">Peaks</option>
-              <option value="freecell">FreeCell</option>
-              <option value="kockice">Kockice</option>
-              <option value="spider">Spider</option>
-            </select>
+            <Dropdown
+              className="w-40"
+              value={game}
+              onChange={(v) => setGame(v)}
+              options={[
+                { value: 'spinyamb' as GameId, label: 'Spin Yamb' },
+                { value: 'peaks' as GameId, label: 'Peaks' },
+                { value: 'freecell' as GameId, label: 'FreeCell' },
+                { value: 'kockice' as GameId, label: 'Kockice' },
+                { value: 'spider' as GameId, label: 'Spider' },
+              ]}
+            />
           </label>
           <label className="grid gap-1 text-sm">
             Naziv
@@ -60,16 +67,12 @@ export default function RuleSetsPage() {
           </label>
           <label className="grid gap-1 text-sm">
             Polazna pravila
-            <select className="h-8 rounded-md border bg-background px-2" value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
-              <option value="">Default iz rules-schema</option>
-              {list
-                ?.filter((r) => r.game === game)
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    Kopija: {r.name} (v{r.version})
-                  </option>
-                ))}
-            </select>
+            <Dropdown
+              className="min-w-64"
+              value={copyFrom || 'default'}
+              onChange={(v) => setCopyFrom(v === 'default' ? '' : v)}
+              options={[{ value: 'default', label: 'Default iz rules-schema' }, ...(list ?? []).filter((r) => r.game === game).map((r) => ({ value: r.id, label: `Kopija: ${r.name} (v${r.version})` }))]}
+            />
           </label>
           <Button disabled={!name.trim()} onClick={create}>
             <Plus /> Napravi nacrt

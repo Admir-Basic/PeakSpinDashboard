@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { listCampaigns, type CampaignRowDto } from '@/lib/api';
 import { CAMPAIGN_GAME_NAME, STATUS_NAME } from '@/lib/rules';
+import { PageHeader } from '@/components/page-header';
 
 /** Kampanje (PLAN A8): po jedna objavljena za svaku igru; poglavlja, nivoi, ciljevi i priča. */
 export default function CampaignsPage() {
@@ -18,12 +19,11 @@ export default function CampaignsPage() {
   }, []);
 
   return (
-    <div className="grid max-w-5xl gap-5">
-      <h1 className="text-2xl font-bold">Kampanje</h1>
-      <p className="text-sm text-muted-foreground">
-        Svaka igra ima svoju kampanju i priču. Izmjena se snima kao nacrt (nova verzija), a igrači je vide tek kad se objavi. Nivo kojem se promijene pravila, seed ili raspored dobije novu verziju, pa stari
-        rezultati na njemu više ne važe (zvjezdice ostaju).
-      </p>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Kampanje"
+        description="Svaka igra ima svoju kampanju i priču. Izmjena se snima kao nacrt (nova verzija), a igrači je vide tek kad se objavi. Nivo kojem se promijene pravila, seed ili raspored dobije novu verziju, pa stari rezultati na njemu više ne važe (zvjezdice ostaju)."
+      />
       {error && <p className="text-sm text-destructive">{error}</p>}
       {!list && !error && <p className="text-muted-foreground">Učitavam…</p>}
       {list && (

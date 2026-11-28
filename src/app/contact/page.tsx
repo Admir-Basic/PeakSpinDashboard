@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { deleteContact, listContact, setContactStatus, type ContactMessageDto } from '@/lib/api';
+import { PageHeader } from '@/components/page-header';
 
 const TOPIC: Record<ContactMessageDto['topic'], string> = { support: '🙋 Pomoć', bug: '🐞 Greška', idea: '💡 Prijedlog', account: '👤 Nalog i podaci', other: '✉️ Ostalo' };
 type Filter = 'new' | 'done' | 'all';
@@ -53,20 +54,24 @@ export default function ContactPage() {
     `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Re: PeakSpin (${TOPIC[m.topic].slice(3)})`)}&body=${encodeURIComponent(`\n\n> ${m.message.split('\n').join('\n> ')}`)}`;
 
   return (
-    <div className="grid max-w-4xl gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold">Kontakt</h1>
-        <div className="ml-auto flex gap-1 rounded-lg border p-1">
-          {FILTERS.map(([f, label]) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-md px-3 py-1 text-sm ${filter === f ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className="-mt-3 text-sm text-muted-foreground">
-        Poruke sa kontakt forme web stranice (/bs/contact/). Email o novoj poruci stiže na <code>CONTACT_EMAIL</code> backenda kad je podešen SMTP.
-      </p>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Kontakt"
+        description={
+          <>
+            Poruke sa kontakt forme web stranice (/bs/contact/). Email o novoj poruci stiže na <code>CONTACT_EMAIL</code> backenda kad je podešen SMTP.
+          </>
+        }
+        actions={
+          <div className="flex gap-1 rounded-lg border bg-card p-1">
+            {FILTERS.map(([f, label]) => (
+              <button key={f} onClick={() => setFilter(f)} className={`rounded-md px-3 py-1 text-sm ${filter === f ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {list === null ? (
         <p className="text-muted-foreground">Učitavam…</p>

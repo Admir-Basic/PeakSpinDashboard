@@ -1,8 +1,7 @@
 'use client';
 
 import { PEAKS_VARIANTS, compileLayout, standardTiles, type PeaksLayout, type PeaksVariant } from '@peakspin/rules-schema';
-import { ArrowLeft, KeyRound, Save, Sparkles, SquareStack, Trash2 } from 'lucide-react';
-import Link from 'next/link';
+import { KeyRound, Save, Sparkles, SquareStack, Trash2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -15,6 +14,8 @@ import { Input } from '@/components/ui/input';
 import { currentRules, deleteLayout, getLayout, saveLayout } from '@/lib/api';
 import { VARIANT_NAME } from '@/lib/rules';
 import { simulatePeaks, type PeaksSimResult } from '@/lib/simulate';
+import { PageHeader } from '@/components/page-header';
+import { Dropdown } from '@/components/ui/dropdown';
 
 type Draft = Omit<PeaksLayout, 'tiles'> & { tiles: TileLike[] };
 
@@ -170,30 +171,34 @@ export default function LayoutEditor() {
 
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/layouts" className="text-muted-foreground hover:text-foreground">
-          <ArrowLeft />
-        </Link>
-        <h1 className="text-xl font-bold">{draft.name.bs}</h1>
-        <Badge variant="outline">
-          {id} · v{draft.version}
-        </Badge>
-        <Badge>{VARIANT_NAME[draft.variant ?? 'tripeaks']}</Badge>
-        {dirty && <Badge variant="destructive">nesačuvano</Badge>}
-        <div className="ml-auto flex gap-2">
-          <Button variant="ghost" onClick={remove} disabled={busy}>
-            <Trash2 /> Obriši
-          </Button>
-          <Button variant="outline" onClick={simulate} disabled={busy || !compiled?.layout}>
-            {busy ? 'Radim…' : 'Simuliraj'}
-          </Button>
-          <Button onClick={save} disabled={busy || !dirty || !compiled?.layout}>
-            <Save /> Sačuvaj
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        back={{ href: '/layouts', label: 'Nivoi' }}
+        title={draft.name.bs}
+        badge={
+          <>
+            <Badge variant="outline">
+              {id} · v{draft.version}
+            </Badge>
+            <Badge>{VARIANT_NAME[draft.variant ?? 'tripeaks']}</Badge>
+            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+          </>
+        }
+        actions={
+          <>
+            <Button variant="ghost" onClick={remove} disabled={busy}>
+              <Trash2 /> Obriši
+            </Button>
+            <Button variant="outline" onClick={simulate} disabled={busy || !compiled?.layout}>
+              {busy ? 'Radim…' : 'Simuliraj'}
+            </Button>
+            <Button onClick={save} disabled={busy || !dirty || !compiled?.layout}>
+              <Save /> Sačuvaj
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-5 xl:grid-cols-[1fr_340px]">
         <Card className="min-w-0">
           <CardHeader className="flex flex-row flex-wrap items-center gap-2">
             <CardTitle className="mr-2 text-sm">Sto</CardTitle>
@@ -273,7 +278,7 @@ export default function LayoutEditor() {
           </CardContent>
         </Card>
 
-        <div className="grid content-start gap-5">
+        <div className="grid content-start gap-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           {compiled && compiled.errors.length > 0 && (
             <Card className="border-destructive/60">
               <CardContent className="text-sm text-destructive">
@@ -316,11 +321,10 @@ export default function LayoutEditor() {
                   <>
                     <label className="grid gap-1 text-xs">
                       Prepreka
-                      <select
-                        className="h-8 rounded-md border bg-background px-2"
+                      <Dropdown
                         value={obstacleOf(selected)}
-                        onChange={(e) => {
-                          const o = e.target.value as Obstacle;
+                        options={(Object.keys(OBSTACLE_NAME) as Obstacle[]).map((o) => ({ value: o, label: OBSTACLE_NAME[o], disabled: o === 'chain' && keys.length === 0 }))}
+                        onChange={(o) => {
                           patchSel({
                             ...NO_OBSTACLE,
                             ...(o === 'chain' ? { lockedByKey: keys[0]?.id } : {}),
@@ -329,24 +333,12 @@ export default function LayoutEditor() {
                             ...(o === 'suitLock' ? { suitLock: { color: 'red' as const, count: 3 } } : {}),
                           });
                         }}
-                      >
-                        {(Object.keys(OBSTACLE_NAME) as Obstacle[]).map((o) => (
-                          <option key={o} value={o} disabled={o === 'chain' && keys.length === 0}>
-                            {OBSTACLE_NAME[o]}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </label>
                     {selected.lockedByKey !== undefined && (
                       <label className="grid gap-1 text-xs">
                         Ključ koji otključava
-                        <select className="h-8 rounded-md border bg-background px-2" value={selected.lockedByKey} onChange={(e) => patchSel({ lockedByKey: e.target.value })}>
-                          {keys.map((k) => (
-                            <option key={k.id} value={k.id}>
-                              {k.id}
-                            </option>
-                          ))}
-                        </select>
+                        <Dropdown value={selected.lockedByKey} onChange={(v) => patchSel({ lockedByKey: v })} options={keys.map((k) => ({ value: k.id, label: k.id }))} />
                       </label>
                     )}
                     {selected.ice !== undefined && (
@@ -365,14 +357,14 @@ export default function LayoutEditor() {
                       <div className="grid grid-cols-2 gap-2">
                         <label className="grid gap-1 text-xs">
                           Boja
-                          <select
-                            className="h-8 rounded-md border bg-background px-2"
+                          <Dropdown
                             value={selected.suitLock.color}
-                            onChange={(e) => patchSel({ suitLock: { ...selected.suitLock!, color: e.target.value as 'red' | 'black' } })}
-                          >
-                            <option value="red">crvena ♥♦</option>
-                            <option value="black">crna ♠♣</option>
-                          </select>
+                            onChange={(v) => patchSel({ suitLock: { ...selected.suitLock!, color: v } })}
+                            options={[
+                              { value: 'red' as const, label: 'crvena ♥♦' },
+                              { value: 'black' as const, label: 'crna ♠♣' },
+                            ]}
+                          />
                         </label>
                         <label className="grid gap-1 text-xs">
                           Karata (1–8)
@@ -389,15 +381,15 @@ export default function LayoutEditor() {
                     )}
                     <label className="grid gap-1 text-xs">
                       Bonus
-                      <select
-                        className="h-8 rounded-md border bg-background px-2"
-                        value={selected.gold ? 'gold' : selected.clock ? 'clock' : ''}
-                        onChange={(e) => patchSel({ gold: e.target.value === 'gold' || undefined, clock: e.target.value === 'clock' || undefined })}
-                      >
-                        <option value="">bez bonusa</option>
-                        <option value="gold">zlatna karta (bodovi)</option>
-                        <option value="clock">sat (+ vrijeme)</option>
-                      </select>
+                      <Dropdown
+                        value={selected.gold ? 'gold' : selected.clock ? 'clock' : 'none'}
+                        onChange={(v) => patchSel({ gold: v === 'gold' || undefined, clock: v === 'clock' || undefined })}
+                        options={[
+                          { value: 'none', label: 'bez bonusa' },
+                          { value: 'gold', label: 'zlatna karta (bodovi)' },
+                          { value: 'clock', label: 'sat (+ vrijeme)' },
+                        ]}
+                      />
                     </label>
                   </>
                 )}
@@ -416,17 +408,7 @@ export default function LayoutEditor() {
             <CardContent className="grid gap-2 text-sm">
               <label className="grid gap-1 text-xs">
                 Način igre
-                <select
-                  className="h-8 rounded-md border bg-background px-2"
-                  value={draft.variant ?? 'tripeaks'}
-                  onChange={(e) => update((d) => ({ ...d, variant: e.target.value as PeaksVariant }))}
-                >
-                  {PEAKS_VARIANTS.map((v) => (
-                    <option key={v} value={v}>
-                      {VARIANT_NAME[v]}
-                    </option>
-                  ))}
-                </select>
+                <Dropdown value={draft.variant ?? 'tripeaks'} onChange={(v) => update((d) => ({ ...d, variant: v }))} options={PEAKS_VARIANTS.map((v) => ({ value: v, label: VARIANT_NAME[v] }))} />
               </label>
               {draft.variant && draft.variant !== 'tripeaks' && (
                 <Button size="sm" variant="outline" onClick={() => fillStandard(draft.variant as Exclude<PeaksVariant, 'tripeaks'>)}>

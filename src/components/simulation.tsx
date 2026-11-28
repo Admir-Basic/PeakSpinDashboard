@@ -9,6 +9,7 @@ import { listLayouts } from '@/lib/api';
 import { fmt, pct } from '@/lib/format';
 import type { GameId } from '@/lib/rules';
 import { simulateFreeCell, simulateKockice, simulatePeaks, simulateSpider, simulateSpinYamb, type FreeCellSimResult, type KockiceSimResult, type PeaksSimResult, type SpiderSimResult, type SpinSimResult } from '@/lib/simulate';
+import { Dropdown } from '@/components/ui/dropdown';
 
 /** Dugme "Simuliraj": bot (packages/bots) odigra N partija sa pravilima iz forme, na serveru admina. */
 export function SimulationPanel({ game, rules, valid }: { game: GameId; rules: unknown; valid: boolean }) {
@@ -59,21 +60,9 @@ export function SimulationPanel({ game, rules, valid }: { game: GameId; rules: u
       <CardContent className="grid gap-3 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           {game === 'peaks' && (
-            <select className="h-8 rounded-md border bg-background px-2" value={layoutId} onChange={(e) => setLayoutId(e.target.value)}>
-              {layouts.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name.bs}
-                </option>
-              ))}
-            </select>
+            <Dropdown value={layoutId} onChange={(v) => setLayoutId(v)} options={layouts.map((l) => ({ value: l.id, label: l.name.bs }))} aria-label="Nivo" />
           )}
-          <select className="h-8 rounded-md border bg-background px-2" value={runs} onChange={(e) => setRuns(Number(e.target.value))}>
-            {[100, 300, 1000].map((n) => (
-              <option key={n} value={n}>
-                {n} partija
-              </option>
-            ))}
-          </select>
+          <Dropdown value={runs} onChange={(v) => setRuns(v)} options={[100, 300, 1000].map((n) => ({ value: n, label: `${n} partija` }))} aria-label="Broj partija" />
           <Button size="sm" disabled={busy || !valid} onClick={run}>
             {busy ? 'Simuliram…' : 'Simuliraj'}
           </Button>
