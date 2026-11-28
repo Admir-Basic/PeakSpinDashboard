@@ -165,3 +165,48 @@ export const listCampaigns = async () => call<CampaignRowDto[]>('GET', '/admin/c
 export const getCampaign = async (id: string) => call<{ current: StoredCampaignDto; versions: Omit<StoredCampaignDto, 'campaign'>[] }>('GET', `/admin/campaigns/${encodeURIComponent(id)}`);
 export const saveCampaign = async (campaign: { id: string }) => call<StoredCampaignDto>('PUT', `/admin/campaigns/${encodeURIComponent(campaign.id)}`, campaign);
 export const publishCampaign = async (id: string) => call<StoredCampaignDto>('POST', `/admin/campaigns/${encodeURIComponent(id)}/publish`);
+
+// ─────────── ekonomija (PLAN A9 faza 4) ───────────
+export interface WalletDto {
+  coins: number;
+  xp: number;
+  hints: number;
+  energy: number;
+  energyNextInMs: number | null;
+  energyUnlimitedMs: number | null;
+  noAds: boolean;
+  level: number;
+}
+export interface PlayerRow {
+  id: string;
+  name: string;
+  guestNumber: number;
+  registered: boolean;
+  lastSeenAt: string;
+  wallet: WalletDto;
+}
+export interface LedgerRow {
+  at: string;
+  source: string;
+  sourceId: string;
+  reason: string;
+  coins: number;
+  xp: number;
+  hints: number;
+  energy: number;
+}
+export interface PlayerEconomy extends Omit<PlayerRow, 'registered'> {
+  createdAt: string;
+  ads: { enabled: boolean; noAds: boolean; remaining: Record<'energy' | 'hints' | 'coins2x', number> };
+  ledger: LedgerRow[];
+}
+export interface EconomyStats {
+  days: number;
+  since: string;
+  payingPlayers: number;
+  rows: { source: string; reason: string; count: number; coins: number; hints: number; energy: number }[];
+}
+export const searchPlayers = async (q: string) => call<PlayerRow[]>('GET', `/admin/players?q=${encodeURIComponent(q)}`);
+export const getPlayerEconomy = async (id: string) => call<PlayerEconomy>('GET', `/admin/players/${encodeURIComponent(id)}/economy`);
+export const giftPlayer = async (id: string, gift: { coins: number; hints: number; energy: number; reason: string }) => call<{ wallet: WalletDto }>('POST', `/admin/players/${encodeURIComponent(id)}/gift`, gift);
+export const economyStats = async (days: number) => call<EconomyStats>('GET', `/admin/economy/stats?days=${days}`);
