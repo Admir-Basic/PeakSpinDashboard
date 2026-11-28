@@ -6,8 +6,13 @@ export const PLAY_GAME_NAME: Record<string, string> = {
   'peaks-golf': 'Golf',
   'peaks-pyramid': 'Piramida',
   'peaks-mahjong': 'Mahjong',
+  // Spider i FreeCell brza igra po težini; 'spider' / 'freecell' = srednje i ostali načini
+  'freecell-easy': 'FreeCell lako',
   freecell: 'FreeCell',
+  'freecell-hard': 'FreeCell teško',
+  'spider-easy': 'Spider lako',
   spider: 'Spider',
+  'spider-hard': 'Spider teško',
   kockice: 'Kockice',
   spinyamb: 'Spin Yamb',
 };

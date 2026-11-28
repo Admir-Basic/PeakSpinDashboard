@@ -22,9 +22,13 @@ const GAMES: { id: string; name: string }[] = [
   { id: 'peaks-golf', name: 'Golf' },
   { id: 'peaks-pyramid', name: 'Piramida' },
   { id: 'peaks-mahjong', name: 'Mahjong' },
-  { id: 'freecell', name: 'FreeCell' },
+  { id: 'freecell-easy', name: 'FreeCell lako' },
+  { id: 'freecell', name: 'FreeCell srednje' },
+  { id: 'freecell-hard', name: 'FreeCell teško' },
   { id: 'kockice', name: 'Kockice' },
-  { id: 'spider', name: 'Spider' },
+  { id: 'spider-easy', name: 'Spider lako' },
+  { id: 'spider', name: 'Spider srednje' },
+  { id: 'spider-hard', name: 'Spider teško' },
   { id: 'spinyamb', name: 'Spin Yamb' },
 ];
 
