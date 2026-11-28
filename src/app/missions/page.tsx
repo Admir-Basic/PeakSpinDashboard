@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getMissions, saveMissions } from '@/lib/api';
 import { PageHeader } from '@/components/page-header';
+import { CardSkeleton, PageSkeleton, SchemaFormSkeleton } from '@/components/skeletons';
 
 const schema = z.toJSONSchema(MissionRulesSchema, { unrepresentable: 'any', io: 'input' }) as JsonSchema;
 
@@ -65,7 +66,13 @@ export default function MissionsPage() {
       toast.success(`Sačuvano (v${r.data.version}). Važi odmah.`);
     });
 
-  if (!rules) return <p className="text-muted-foreground">Učitavam…</p>;
+  if (!rules)
+    return (
+      <PageSkeleton title="Misije i dostignuća" description>
+        <CardSkeleton lines={4} />
+        <SchemaFormSkeleton sections={4} />
+      </PageSkeleton>
+    );
 
   return (
     <div className="grid gap-5">

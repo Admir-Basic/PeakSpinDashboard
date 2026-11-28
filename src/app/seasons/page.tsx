@@ -12,6 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getSeasonBoard, getSeasons, saveSeasons, type SeasonBoard } from '@/lib/api';
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton, SchemaFormSkeleton, TableSkeleton } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const schema = z.toJSONSchema(SeasonRulesSchema, { unrepresentable: 'any', io: 'input' }) as JsonSchema;
 /** sezona ide po rang listi (BoardId): svaki način Peaksa i svaka igra posebno */
@@ -66,7 +68,30 @@ export default function SeasonsPage() {
       toast.success(`Sačuvano (v${r.data.version}). Važi odmah, i za obračun tekuće sezone.`);
     });
 
-  if (!rules) return <p className="text-muted-foreground">Učitavam…</p>;
+  if (!rules)
+    return (
+      <PageSkeleton title="Sezone" description>
+        <div className="grid gap-5 xl:grid-cols-2">
+          <SchemaFormSkeleton sections={3} grid="" />
+          <div className="grid content-start gap-4">
+            <div className="flex gap-2">
+              <Skeleton className="h-7 w-32" />
+              <Skeleton className="h-7 w-32" />
+            </div>
+            {GAMES.slice(0, 3).map((g) => (
+              <Card key={g.id}>
+                <CardHeader>
+                  <CardTitle className="text-sm">{g.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <TableSkeleton rows={3} cols={4} />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </PageSkeleton>
+    );
   const current = seasonOf();
   const previous = seasonOf(new Date(), -1);
 
@@ -114,7 +139,9 @@ export default function SeasonsPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {!b || b.rows.length === 0 ? (
+                  {!b || b.season.id !== seasonId ? (
+                    <TableSkeleton rows={3} cols={4} />
+                  ) : b.rows.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Još nema rezultata.</p>
                   ) : (
                     <Table>

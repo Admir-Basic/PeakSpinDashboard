@@ -16,6 +16,7 @@ import { fmt, pct } from '@/lib/format';
 import { VARIANT_NAME } from '@/lib/rules';
 import { PageHeader } from '@/components/page-header';
 import { Dropdown } from '@/components/ui/dropdown';
+import { CardGridSkeleton } from '@/components/skeletons';
 
 export default function LayoutsPage() {
   const router = useRouter();
@@ -76,6 +77,7 @@ export default function LayoutsPage() {
         </CardContent>
       </Card>
 
+      {list === null && !error && <CardGridSkeleton count={10} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1900px]:grid-cols-5" />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1900px]:grid-cols-5">
         {list?.map((l) => (
           <Link key={l.id} href={`/layouts/${l.id}`}>

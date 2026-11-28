@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { createTournament, getTournament, listTournaments, type TournamentDetailDto, type TournamentRow } from '@/lib/api';
 import { GAME_NAME, VARIANT_NAME } from '@/lib/rules';
 import { PageHeader } from '@/components/page-header';
+import { TableSkeleton } from '@/components/skeletons';
 
 const STATUS: Record<TournamentRow['status'], string> = { upcoming: 'uskoro', open: 'otvoren', ended: 'završen' };
 
@@ -166,7 +167,7 @@ export default function TournamentsPage() {
           </CardHeader>
           <CardContent>
             {!list ? (
-              <p className="text-sm text-muted-foreground">Učitavam…</p>
+              <TableSkeleton rows={4} cols={4} tall />
             ) : list.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nema turnira.</p>
             ) : (

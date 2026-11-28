@@ -16,6 +16,8 @@ import { VARIANT_NAME } from '@/lib/rules';
 import { simulatePeaks, type PeaksSimResult } from '@/lib/simulate';
 import { PageHeader } from '@/components/page-header';
 import { Dropdown } from '@/components/ui/dropdown';
+import { CardSkeleton, FieldsCardSkeleton, PageSkeleton } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type Draft = Omit<PeaksLayout, 'tiles'> & { tiles: TileLike[] };
 
@@ -164,7 +166,28 @@ export default function LayoutEditor() {
       router.push('/layouts');
     });
 
-  if (!draft) return <p className="text-muted-foreground">Učitavam…</p>;
+  if (!draft)
+    return (
+      <PageSkeleton back={{ href: '/layouts', label: 'Nivoi' }} badges={2} actions={3}>
+        <div className="grid items-start gap-5 xl:grid-cols-[1fr_340px]">
+          <Card>
+            <CardContent className="grid gap-3">
+              <div className="flex gap-2">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-8 w-20" />
+                ))}
+              </div>
+              <Skeleton className="h-[520px] w-full rounded-lg" />
+            </CardContent>
+          </Card>
+          <div className="grid gap-5">
+            <FieldsCardSkeleton fields={4} cols="grid-cols-2" />
+            <CardSkeleton lines={4} />
+            <CardSkeleton lines={3} />
+          </div>
+        </div>
+      </PageSkeleton>
+    );
   const sorted = [...draft.tiles].sort((a, b) => a.z - b.z);
   const cards = draft.tiles.filter((t) => t.kind === 'card').length;
   const free = draft.tiles.filter((t) => (coveredBy.get(t.id)?.length ?? 1) === 0).length;

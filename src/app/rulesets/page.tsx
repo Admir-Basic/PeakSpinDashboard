@@ -15,6 +15,7 @@ import { targetText } from '@/lib/format';
 import { defaultRules, GAME_NAME, STATUS_NAME, type GameId } from '@/lib/rules';
 import { PageHeader } from '@/components/page-header';
 import { Dropdown } from '@/components/ui/dropdown';
+import { TableRowsSkeleton } from '@/components/skeletons';
 
 export default function RuleSetsPage() {
   const router = useRouter();
@@ -94,6 +95,7 @@ export default function RuleSetsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {list === null && !error && <TableRowsSkeleton rows={6} cols={6} />}
               {list?.map((r) => (
                 <TableRow key={r.id} className="cursor-pointer" onClick={() => router.push(`/rulesets/${r.id}`)}>
                   <TableCell className="font-medium">
@@ -110,7 +112,6 @@ export default function RuleSetsPage() {
               ))}
             </TableBody>
           </Table>
-          {list === null && !error && <p className="p-4 text-sm text-muted-foreground">Učitavam…</p>}
         </CardContent>
       </Card>
     </div>

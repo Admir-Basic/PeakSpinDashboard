@@ -1,0 +1,75 @@
+/** Nazivi i formati za statistiku (Pregled, Igrači). */
+
+/** rang lista / način partije (GamePlay.game na serveru) */
+export const PLAY_GAME_NAME: Record<string, string> = {
+  peaks: 'TriPeaks',
+  'peaks-golf': 'Golf',
+  'peaks-pyramid': 'Piramida',
+  'peaks-mahjong': 'Mahjong',
+  freecell: 'FreeCell',
+  spider: 'Spider',
+  kockice: 'Kockice',
+  spinyamb: 'Spin Yamb',
+};
+export const PLAY_MODE_NAME: Record<string, string> = { solo: 'Solo', offline: 'Bez interneta', campaign: 'Kampanja', daily: 'Izazov dana', race: 'Utrka', tournament: 'Turnir' };
+export const PLATFORM_NAME: Record<string, string> = { android: 'Android', ios: 'iOS', unknown: 'Nepoznato' };
+
+/** dugmad u prodavnici (ključ `vrsta:stavka` iz aplikacije) */
+const SHOP_ITEM: Record<string, string> = {
+  'coins:energy1': '+1 ⚡ za coinse',
+  'coins:energyRefill': 'Puna ⚡ za coinse',
+  'coins:hints3': '3 💡 za coinse',
+  'coins:unlimited1h': '∞ ⚡ 1 h za coinse',
+  'store:energy10': '10 ⚡ (store)',
+  'store:energy30': '30 ⚡ (store)',
+  'store:hints5': '5 💡 (store)',
+  'store:hints15': '15 💡 (store)',
+  'store:hints40': '40 💡 (store)',
+  'store:noAds': 'Bez reklama (store)',
+  'store:starter': 'Početni paket (store)',
+  'store:unlimited1h': '∞ ⚡ (store)',
+  'ad:energy': '▶ reklama za +1 ⚡',
+  'ad:hints': '▶ reklama za 💡',
+  'ad:coins2x': '▶ reklama za 2× coinse',
+};
+export const shopItemName = (key: string) => SHOP_ITEM[key] ?? key;
+export const STORE_PRODUCT_NAME = (k: string) => (SHOP_ITEM[`store:${k}`] ?? k).replace(' (store)', '');
+export const COIN_ITEM_NAME = (k: string) => (SHOP_ITEM[`coins:${k}`] ?? k).replace(' za coinse', '');
+export const AD_KIND_NAME: Record<string, string> = { energy: '+1 ⚡', hints: '+1 💡', coins2x: '2× coinsi' };
+
+/** otkud je prodavnica otvorena */
+const SHOP_FROM: Record<string, string> = {
+  'home-energy': 'Početna: ⚡ u traci',
+  'home-hints': 'Početna: 💡 u traci',
+  'home-menu': 'Početna: 🛒 u meniju',
+  'campaign-energy': 'Mapa kampanje: ⚡',
+  'energy-empty': 'Prozor „Nema energije“',
+  home: 'Početna',
+  campaign: 'Kampanja',
+};
+export const shopFromName = (k: string) => SHOP_FROM[k] ?? k;
+
+export const LEAGUE_NAME = ['Bronza', 'Srebro', 'Zlato', 'Platina', 'Dijamant'];
+
+export const num = (n: number) => n.toLocaleString('bs-BA');
+export const usd = (n: number) => n.toLocaleString('bs-BA', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const pctOf = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '—');
+export const dayLabel = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('bs-BA', { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+
+/** "prije 5 min", "prije 3 dana" */
+export function ago(iso: string, now = Date.now()) {
+  const s = Math.max(0, (now - Date.parse(iso)) / 1000);
+  if (s < 60) return 'upravo';
+  if (s < 3600) return `prije ${Math.floor(s / 60)} min`;
+  if (s < 86_400) return `prije ${Math.floor(s / 3600)} h`;
+  const d = Math.floor(s / 86_400);
+  return d === 1 ? 'juče' : d < 30 ? `prije ${d} dana` : new Date(iso).toLocaleDateString('bs-BA');
+}
+/** zadnja aktivnost unutar 5 min = online */
+export const isOnline = (iso: string, now = Date.now()) => now - Date.parse(iso) < 5 * 60_000;
+
+/** sati partija (UTC) pomjereni na lokalno vrijeme preglednika */
+export function localHours(hoursUtc: number[]) {
+  const shift = Math.round(-new Date().getTimezoneOffset() / 60);
+  return Array.from({ length: 24 }, (_, h) => hoursUtc[(((h - shift) % 24) + 24) % 24] ?? 0);
+}

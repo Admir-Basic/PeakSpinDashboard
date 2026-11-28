@@ -27,6 +27,7 @@ import { CAMPAIGN_GAME_NAME, STATUS_NAME, campaignEngine, defaultRules, rulesSch
 import { suggestLevelGoals, type LevelSuggestion } from '@/lib/simulate';
 import { PageHeader } from '@/components/page-header';
 import { Dropdown } from '@/components/ui/dropdown';
+import { CardSkeleton, FieldsCardSkeleton, PageSkeleton } from '@/components/skeletons';
 
 type Sel = { ci: number; li: number } | null;
 type LayoutRow = { id: string; name: { bs: string }; variant?: string; version: number; tiles: { x: number; y: number; z: number; id: string; kind: 'card' | 'key' | 'wild' }[] };
@@ -125,7 +126,19 @@ export default function CampaignEditor() {
       await load();
     });
 
-  if (!c || !stored) return <p className="text-muted-foreground">Učitavam…</p>;
+  if (!c || !stored)
+    return (
+      <PageSkeleton back={{ href: '/campaigns', label: 'Kampanje' }} badges={2} description>
+        <FieldsCardSkeleton fields={4} />
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <CardSkeleton lines={10} />
+          <div className="grid gap-5">
+            <FieldsCardSkeleton fields={6} cols="sm:grid-cols-3" />
+            <CardSkeleton lines={4} />
+          </div>
+        </div>
+      </PageSkeleton>
+    );
   const level = sel ? c.chapters[sel.ci]?.levels[sel.li] : undefined;
   const totalLevels = c.chapters.reduce((n, ch) => n + ch.levels.length, 0);
 

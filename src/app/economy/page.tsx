@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { economyStats, getPlayerEconomy, giftPlayer, searchPlayers, type EconomyStats, type PlayerEconomy, type PlayerRow } from '@/lib/api';
 import { PageHeader } from '@/components/page-header';
+import { StatSkeleton, TableSkeleton } from '@/components/skeletons';
 
 /** Šta znači izvor u ledgeru (PLAN A9). */
 const SOURCE: Record<string, string> = {
@@ -91,10 +92,16 @@ export default function EconomyPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {!stats ? (
+          [0, 1, 2, 3].map((i) => <StatSkeleton key={i} />)
+        ) : (
+          <>
         <Stat label="⚡ potrošeno" value={-total((r) => ['energy-spend', 'energy-offline', 'energy-online'].includes(r.source), 'energy')} sub={`vraćeno ${total((r) => r.source === 'energy-refund', 'energy')}`} />
         <Stat label="▶ nagrađene reklame" value={total((r) => r.source === 'ad' || r.source === 'ad-double', 'count')} sub={`dupli coinsi ${total((r) => r.source === 'ad-double', 'coins')} 🪙`} />
         <Stat label="🛒 kupovine za coinse" value={total((r) => r.source === 'shop', 'count')} sub={`${-total((r) => r.source === 'shop', 'coins')} 🪙 potrošeno`} />
         <Stat label="💳 kupovine u storu" value={total((r) => r.source === 'iap', 'count')} sub={`${stats?.payingPlayers ?? 0} igrača · povrati ${total((r) => r.source === 'iap-refund', 'count')}`} />
+          </>
+        )}
       </div>
 
       <Card>
@@ -103,7 +110,7 @@ export default function EconomyPage() {
         </CardHeader>
         <CardContent>
           {!stats ? (
-            <p className="text-sm text-muted-foreground">Učitavam…</p>
+            <TableSkeleton rows={4} cols={6} />
           ) : stats.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">Ništa u ovom periodu.</p>
           ) : (

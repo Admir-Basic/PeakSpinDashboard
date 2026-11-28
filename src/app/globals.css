@@ -78,6 +78,10 @@
   --chart-3: oklch(0.72 0.14 155);
   --chart-4: oklch(0.7 0.13 305);
   --chart-5: oklch(0.65 0.19 25);
+  /* platforme na Pregledu (validirana kategorička paleta) */
+  --chart-ios: #2a78d6;
+  --chart-android: #1baf7a;
+  --chart-unknown: #a3a29b;
   --radius: 0.625rem;
   --sidebar: oklch(0.99 0.004 265);
   --sidebar-foreground: oklch(0.25 0.03 265);
@@ -117,6 +121,9 @@
   --chart-3: oklch(0.78 0.13 155);
   --chart-4: oklch(0.76 0.12 305);
   --chart-5: oklch(0.7 0.18 25);
+  --chart-ios: #3987e5;
+  --chart-android: #199e70;
+  --chart-unknown: #5d5c57;
   --sidebar: oklch(0.185 0.028 265);
   --sidebar-foreground: oklch(0.92 0.01 265);
   --sidebar-primary: oklch(0.7 0.14 268);

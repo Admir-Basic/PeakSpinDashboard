@@ -26,6 +26,8 @@ import { useLang } from '@/lib/lang';
 import { GAME_NAME, MODES, MODE_NAME, STATUS_NAME, jsonSchema, validateRules } from '@/lib/rules';
 import { PageHeader } from '@/components/page-header';
 import { Dropdown } from '@/components/ui/dropdown';
+import { CardSkeleton, FieldsCardSkeleton, PageSkeleton, SchemaFormSkeleton } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function RuleSetEditor() {
   const { id } = useParams<{ id: string }>();
@@ -85,7 +87,22 @@ export default function RuleSetEditor() {
       await load();
     });
 
-  if (!rs || !rules || !check) return <p className="text-muted-foreground">Učitavam…</p>;
+  if (!rs || !rules || !check)
+    return (
+      <PageSkeleton back={{ href: '/rulesets', label: 'Pravila' }} badges={2}>
+        <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
+          <div className="grid min-w-0 gap-5">
+            <FieldsCardSkeleton fields={2} cols="sm:grid-cols-2" />
+            <Skeleton className="h-8 w-56" />
+            <SchemaFormSkeleton sections={6} grid="xl:grid-cols-2" />
+          </div>
+          <div className="grid gap-5">
+            <CardSkeleton lines={5} />
+            <CardSkeleton lines={3} />
+          </div>
+        </div>
+      </PageSkeleton>
+    );
 
   return (
     <div className="grid gap-5">

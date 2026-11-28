@@ -1,24 +1,6 @@
 'use client';
 
-import {
-  CalendarRange,
-  Coins,
-  Gauge,
-  Grid3x3,
-  LogOut,
-  Mail,
-  Map,
-  Monitor,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ScrollText,
-  ShoppingCart,
-  Sun,
-  Target,
-  Trophy,
-  type LucideIcon,
-} from 'lucide-react';
+import { type LucideIcon, CalendarRange, Coins, Gauge, Grid3x3, LogOut, Mail, Map, Monitor, Moon, PanelLeftClose, PanelLeftOpen, ScrollText, ShoppingCart, Sun, Target, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/login/actions';
@@ -40,6 +22,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
   {
     title: 'Igrači i nagrade',
     items: [
+      { href: '/players', label: 'Igrači', icon: Users },
       { href: '/rewards', label: 'Nagrade', icon: Coins },
       { href: '/economy', label: 'Ekonomija', icon: ShoppingCart },
       { href: '/missions', label: 'Misije', icon: Target },

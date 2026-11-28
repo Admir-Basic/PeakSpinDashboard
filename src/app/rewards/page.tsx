@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getRewards, saveRewards } from '@/lib/api';
 import { PageHeader } from '@/components/page-header';
+import { CardSkeleton, PageSkeleton, SchemaFormSkeleton } from '@/components/skeletons';
 
 const schema = z.toJSONSchema(RewardRulesSchema, { unrepresentable: 'any', io: 'input' }) as JsonSchema;
 
@@ -45,7 +46,13 @@ export default function RewardsPage() {
       toast.success(`Sačuvano (v${r.data.version}). Važi odmah za nove partije.`);
     });
 
-  if (!rules) return <p className="text-muted-foreground">Učitavam…</p>;
+  if (!rules)
+    return (
+      <PageSkeleton title="Nagrade" description>
+        <CardSkeleton lines={1} />
+        <SchemaFormSkeleton sections={9} />
+      </PageSkeleton>
+    );
   const levels = [0, 1, 2, 3, 4, 5];
   const xpFor = (lvl: number) => {
     let total = 0;

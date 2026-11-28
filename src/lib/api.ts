@@ -210,3 +210,95 @@ export const searchPlayers = async (q: string) => call<PlayerRow[]>('GET', `/adm
 export const getPlayerEconomy = async (id: string) => call<PlayerEconomy>('GET', `/admin/players/${encodeURIComponent(id)}/economy`);
 export const giftPlayer = async (id: string, gift: { coins: number; hints: number; energy: number; reason: string }) => call<{ wallet: WalletDto }>('POST', `/admin/players/${encodeURIComponent(id)}/gift`, gift);
 export const economyStats = async (days: number) => call<EconomyStats>('GET', `/admin/economy/stats?days=${days}`);
+
+// ─────────────────────────── statistika (Pregled, Igrači) ───────────────────────────
+
+export interface Money {
+  ads: { rewarded: Record<string, number>; rewardedTotal: number; rewardedPlayers: number; interstitials: number; interstitialPlayers: number };
+  shop: { items: { item: string; n: number; coins: number }[]; purchases: number; coins: number };
+  iap: { products: { product: string; n: number; usd: number; refunds: number; refundedUsd: number; test: number }[]; purchases: number; usd: number; refunds: number; refundedUsd: number; test: number; payers: number };
+}
+export interface ShopFunnel {
+  opens: { from: string; n: number; players: number }[];
+  taps: { key: string; n: number; players: number; done: number | null }[];
+}
+export interface PlatformSplit {
+  android: number;
+  ios: number;
+  unknown: number;
+}
+export interface StatsOverview {
+  days: number;
+  players: { total: number; registered: number; guests: number; newInPeriod: number; newToday: number };
+  active: { now: number; today: number; week: number; month: number; period: number; inRooms: number; rooms: number };
+  platforms: { all: PlatformSplit; active: PlatformSplit };
+  series: { day: string; players: number; opens: number; newPlayers: number; games: number; webViews: number; webVisitors: number; revenueUsd: number; purchases: number; rewardedAds: number; interstitials: number }[];
+  games: { game: string; players: number; plays: number; wins: number; modes: Record<string, number> }[];
+  hoursUtc: number[];
+  topPlayers: { id: string; name: string; platform: string | null; lastSeenAt: string; days: number; opens: number; games: number }[];
+  web: { views: number; visitors: number; pages: { path: string; views: number; visitors: number }[]; referrers: { host: string; views: number }[] };
+  money: Money;
+  shop: ShopFunnel;
+}
+export interface StatsPlayerRow {
+  id: string;
+  name: string;
+  guestNumber: number;
+  registered: boolean;
+  platform: string | null;
+  appVersion: string | null;
+  createdAt: string;
+  lastSeenAt: string;
+  activeDays: number;
+  opens: number;
+  games: number;
+  coins: number;
+  spentUsd: number;
+  ads: number;
+  noAds: boolean;
+  level: number;
+}
+export interface StatsPlayerList {
+  total: number;
+  page: number;
+  pageSize: number;
+  rows: StatsPlayerRow[];
+}
+export interface StatsPlayer {
+  id: string;
+  name: string;
+  guestNumber: number;
+  nickname: string | null;
+  platform: string | null;
+  appVersion: string | null;
+  createdAt: string;
+  lastSeenAt: string;
+  identities: { provider: string; email: string | null }[];
+  devices: string[];
+  wallet: WalletDto & { level: number; xp: number };
+  leagueTier: number;
+  activity: {
+    activeDays30: number;
+    opens30: number;
+    activeDays90: number;
+    avgGapDays: number | null;
+    days: { day: string; opens: number; interstitials: number; firstAt: string; lastAt: string; platform: string | null }[];
+    hoursUtc: number[];
+  };
+  games: { game: string; mode: string; plays: number; wins: number; best: number; last: string }[];
+  recent: { game: string; mode: string; won: boolean | null; score: number; at: string }[];
+  best: { board: string; score: number; entries: number }[];
+  online: { matches: number; wins: number };
+  social: { friends: number; groups: number };
+  campaigns: { game: string; levels: number; cleared: number; stars: number; maxStars: number; chapters: number; chapter: { index: number; name: { bs: string; en: string } } | null; done: boolean; attempts: number; lastAt: string | null }[];
+  money: {
+    allTime: Money;
+    last30: Money;
+    shop: ShopFunnel;
+    purchases: { transactionId: string; product: string; store: string; sandbox: boolean; priceUsd: number | null; price: number | null; currency: string | null; at: string; refundedAt: string | null }[];
+  };
+}
+export const statsOverview = async (days: number) => call<StatsOverview>('GET', `/admin/stats/overview?days=${days}`);
+export const statsPlayers = async (q: { q?: string; sort?: string; page?: number; platform?: string }) =>
+  call<StatsPlayerList>('GET', `/admin/stats/players?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`);
+export const statsPlayer = async (id: string) => call<StatsPlayer>('GET', `/admin/stats/players/${encodeURIComponent(id)}`);

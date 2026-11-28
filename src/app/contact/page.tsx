@@ -8,6 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { deleteContact, listContact, setContactStatus, type ContactMessageDto } from '@/lib/api';
 import { PageHeader } from '@/components/page-header';
+import { MessageSkeleton } from '@/components/skeletons';
 
 const TOPIC: Record<ContactMessageDto['topic'], string> = { support: '🙋 Pomoć', bug: '🐞 Greška', idea: '💡 Prijedlog', account: '👤 Nalog i podaci', other: '✉️ Ostalo' };
 type Filter = 'new' | 'done' | 'all';
@@ -74,7 +75,7 @@ export default function ContactPage() {
       />
 
       {list === null ? (
-        <p className="text-muted-foreground">Učitavam…</p>
+        [0, 1, 2].map((i) => <MessageSkeleton key={i} />)
       ) : list.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-muted-foreground">
