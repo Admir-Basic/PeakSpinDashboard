@@ -15,6 +15,7 @@ export const PLAY_GAME_NAME: Record<string, string> = {
   'spider-hard': 'Spider teško',
   kockice: 'Kockice',
   spinyamb: 'Spin Yamb',
+  'spinyamb-classic': 'Spin Yamb klasik',
 };
 export const PLAY_MODE_NAME: Record<string, string> = { solo: 'Solo', offline: 'Bez interneta', campaign: 'Kampanja', daily: 'Izazov dana', race: 'Utrka', tournament: 'Turnir' };
 export const PLATFORM_NAME: Record<string, string> = { android: 'Android', ios: 'iOS', unknown: 'Nepoznato' };
@@ -32,7 +33,13 @@ const SHOP_ITEM: Record<string, string> = {
   'store:hints40': '40 💡 (store)',
   'store:noAds': 'Bez reklama (store)',
   'store:starter': 'Početni paket (store)',
-  'store:unlimited1h': '∞ ⚡ (store)',
+  'store:unlimited1h': '∞ ⚡ 1 sat (store)',
+  'store:unlimited1d': '∞ ⚡ 1 dan (store)',
+  'store:unlimited30d': '∞ ⚡ 30 dana (store)',
+  'store:unlimitedForever': '∞ ⚡ zauvijek (store)',
+  'store:coinsSmall': '1.000 🪙 (store)',
+  'store:coinsMedium': '3.000 🪙 (store)',
+  'store:coinsLarge': '10.000 🪙 (store)',
   'ad:energy': '▶ reklama za ⚡',
   'ad:hints': '▶ reklama za 💡',
   'ad:coins2x': '▶ reklama za 2× coinse',
@@ -52,7 +59,13 @@ const SHOP_FROM: Record<string, string> = {
   home: 'Početna',
   campaign: 'Kampanja',
 };
-export const shopFromName = (k: string) => SHOP_FROM[k] ?? k;
+const HUB_GAME: Record<string, string> = { peaks: 'Peaks', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Spin Yamb' };
+export const shopFromName = (k: string) => {
+  // ekran igre: hub-<igra>-hints / hub-<igra>-energy
+  const hub = /^hub-([a-z]+)-(hints|energy)$/.exec(k);
+  if (hub) return `Ekran igre ${HUB_GAME[hub[1]!] ?? hub[1]}: ${hub[2] === 'hints' ? '💡' : '⚡'}`;
+  return SHOP_FROM[k] ?? k;
+};
 
 export const LEAGUE_NAME = ['Bronza', 'Srebro', 'Zlato', 'Platina', 'Dijamant'];
 

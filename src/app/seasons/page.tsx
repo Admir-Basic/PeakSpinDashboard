@@ -29,7 +29,8 @@ const GAMES: { id: string; name: string }[] = [
   { id: 'spider-easy', name: 'Spider lako' },
   { id: 'spider', name: 'Spider srednje' },
   { id: 'spider-hard', name: 'Spider teško' },
-  { id: 'spinyamb', name: 'Spin Yamb' },
+  { id: 'spinyamb', name: 'Spin Yamb sprint' },
+  { id: 'spinyamb-classic', name: 'Spin Yamb klasik' },
 ];
 
 /** Sezone (kalendarski mjesec): pravila (nova verzija pri svakoj izmjeni) i poredak tekuće / prošle sezone. */
