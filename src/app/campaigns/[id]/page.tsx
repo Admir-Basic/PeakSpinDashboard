@@ -3,6 +3,8 @@
 import {
   CAMPAIGN_METRICS,
   CampaignSchema,
+  bossText,
+  campaignBoss,
   campaignWin,
   goalText,
   goalTwist,
@@ -40,6 +42,32 @@ const newSeed = () => `admin-${Math.random().toString(36).slice(2, 10)}`;
 const playKey = (l: CampaignLevel) => JSON.stringify([l.rules ?? null, l.seed ?? null, l.layoutId ?? null]);
 
 /** Editor kampanje: poglavlja, nivoi (raspored ili seed, izmjena pravila, ciljevi), priča i simulacija. */
+
+/** zadano boss pravilo po igri (isto kao gen-campaign, PLAN A11) */
+const BOSS_DEFAULT: Record<Campaign['game'], Record<string, unknown>> = {
+  peaks: { boss: { avalancheSec: 15 } },
+  mahjong: { boss: { fog: true } },
+  freecell: { boss: { lockedCellUntilHome: 8 } },
+  spider: { boss: { autoDealMoves: 25 } },
+  kockice: { scoring: { noTriples: true } },
+  spinyamb: { boss: { requiredCombo: 'full_house' } },
+};
+
+/** izmjena pravila bez boss dijela (boss.* i scoring.noTriples) */
+function withoutBoss(rules: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  if (!rules) return rules;
+  const rest: Record<string, unknown> = { ...rules };
+  delete rest.boss;
+  const scoring = rest.scoring as Record<string, unknown> | undefined;
+  if (scoring && 'noTriples' in scoring) {
+    const sc = { ...scoring };
+    delete sc.noTriples;
+    if (Object.keys(sc).length) rest.scoring = sc;
+    else delete rest.scoring;
+  }
+  return rest;
+}
+
 export default function CampaignEditor() {
   const { id } = useParams<{ id: string }>();
   const [stored, setStored] = useState<StoredCampaignDto | null>(null);
@@ -549,6 +577,37 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
           />
           {rulesError && <span className="text-destructive">{rulesError}</span>}
         </Field>
+
+        {/* boss nivo (PLAN A11): oznaka za mapu i prozor + pravilo u izmjeni pravila */}
+        <div className={`flex flex-wrap items-center gap-2 rounded-md border p-2 ${level.boss ? 'border-red-500/70 bg-red-500/10' : ''}`}>
+          <Button
+            size="sm"
+            variant={level.boss ? 'default' : 'outline'}
+            onClick={() => {
+              const on = !level.boss;
+              const rules = on ? (mergeRules(level.rules ?? {}, BOSS_DEFAULT[game]) as Record<string, unknown>) : withoutBoss(level.rules);
+              onChange((l) => {
+                if (on) l.boss = true;
+                else delete l.boss;
+                if (rules && Object.keys(rules).length) l.rules = rules;
+                else delete l.rules;
+              });
+              setRulesText(rules && Object.keys(rules).length ? JSON.stringify(rules, null, 2) : '');
+            }}
+          >
+            👑 Boss nivo
+          </Button>
+          {level.boss && (() => {
+            const b = campaignBoss(game, level);
+            if (!b) return <span className="text-xs text-destructive">Nema boss pravila u izmjeni pravila.</span>;
+            const tx = bossText(b, 'bs');
+            return (
+              <span className="text-xs">
+                <b>{tx.name}:</b> {tx.text}
+              </span>
+            );
+          })()}
+        </div>
 
         <div className="grid gap-2">
           <div className="flex items-center gap-2">
