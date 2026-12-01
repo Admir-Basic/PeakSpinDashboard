@@ -3,7 +3,9 @@
 import {
   CAMPAIGN_METRICS,
   CampaignSchema,
+  campaignWin,
   goalText,
+  goalTwist,
   mergeRules,
   type Campaign,
   type CampaignChapter,
@@ -369,7 +371,7 @@ function ChapterCard({
                   {l.story ? ' · 💬' : ''}
                 </span>
               </button>
-              <span className="hidden truncate text-xs text-muted-foreground md:inline">{goalText(l.goals[0]!, 'bs', fmt)}</span>
+              <span className="hidden truncate text-xs text-muted-foreground md:inline">🏁 {goalText(campaignWin(campaign.game, l)[0]!, 'bs', fmt, campaign.game)}</span>
               <Button size="icon-xs" variant="ghost" disabled={li === 0} onClick={() => moveLevel(li, -1)}>
                 <ArrowUp />
               </Button>
@@ -452,6 +454,40 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
     onChange((l) => {
       l.goals[i] = { ...l.goals[i]!, ...g };
     });
+  const setWin = (i: number, g: Partial<CampaignGoal>) =>
+    onChange((l) => {
+      const w = [...campaignWin(game, l)];
+      w[i] = { ...w[i]!, ...g };
+      l.win = w;
+    });
+
+  /** jedan red cilja (uslov pobjede ili zvjezdica); obrnut cilj je crven kao u aplikaciji */
+  const goalRow = (g: CampaignGoal, i: number, badge: string, set: (g: Partial<CampaignGoal>) => void, remove: (() => void) | null) => (
+    <div key={`${badge}-${i}`} className={`flex flex-wrap items-center gap-2 rounded-md p-2 text-sm ${goalTwist(g) ? 'bg-destructive/10 ring-1 ring-destructive/50' : 'bg-muted/40'}`}>
+      <span className="w-10 text-amber-500">{badge}</span>
+      <Dropdown value={g.metric} onChange={(v) => set({ metric: v })} options={metrics.map((m) => ({ value: m, label: m }))} aria-label="Metrika" />
+      <Dropdown
+        value={g.op}
+        onChange={(v) => set({ op: v })}
+        options={[
+          { value: 'gte' as const, label: 'najmanje (≥)' },
+          { value: 'lte' as const, label: 'najviše (≤)' },
+          { value: 'eq' as const, label: 'tačno (=)' },
+        ]}
+        aria-label="Uslov"
+      />
+      <Input className="h-8 w-28" type="number" value={g.value} onChange={(e) => set({ value: Number(e.target.value) || 0 })} />
+      <span className="flex-1 text-xs text-muted-foreground">
+        {goalText(g, 'bs', fmt, game)}
+        {goalTwist(g) ? ' · obrnuto (crveno u aplikaciji)' : ''}
+      </span>
+      {remove && (
+        <Button size="icon-xs" variant="ghost" onClick={remove}>
+          <Trash2 />
+        </Button>
+      )}
+    </div>
+  );
 
   return (
     <Card>
@@ -516,8 +552,24 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
 
         <div className="grid gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold">Ciljevi</span>
-            <span className="text-xs text-muted-foreground">prvi = prelazak (1★); 2★ i 3★ samo uz prvi</span>
+            <span className="text-sm font-semibold">Uslov pobjede</span>
+            <span className="text-xs text-muted-foreground">otvara sljedeći nivo; svi moraju biti ispunjeni{level.win ? '' : ' (zadano za igru)'}</span>
+            <div className="ml-auto flex gap-1">
+              {level.win && (
+                <Button size="sm" variant="outline" onClick={() => onChange((l) => void delete l.win)}>
+                  Zadano
+                </Button>
+              )}
+              <Button size="sm" variant="outline" disabled={(level.win?.length ?? 1) >= 3} onClick={() => onChange((l) => void (l.win = [...campaignWin(game, l), { metric: metrics[0]!, op: 'gte', value: 1 }]))}>
+                <Plus /> Uslov
+              </Button>
+            </div>
+          </div>
+          {campaignWin(game, level).map((g, i) => goalRow(g, i, '🏁', (x) => setWin(i, x), level.win && level.win.length > 1 ? () => onChange((l) => void l.win!.splice(i, 1)) : null))}
+
+          <div className="mt-2 flex items-center gap-2">
+            <span className="text-sm font-semibold">Ciljevi za zvjezdice</span>
+            <span className="text-xs text-muted-foreground">svaki ispunjen = 1★, i bez pobjede (redom od lakšeg)</span>
             <div className="ml-auto flex gap-1">
               <Button size="sm" variant="outline" disabled={level.goals.length >= 3} onClick={() => onChange((l) => void l.goals.push({ metric: metrics[0]!, op: 'gte', value: 1 }))}>
                 <Plus /> Cilj
@@ -527,26 +579,7 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
               </Button>
             </div>
           </div>
-          {level.goals.map((g, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2 rounded-md bg-muted/40 p-2 text-sm">
-              <span className="w-10 text-amber-500">{'★'.repeat(i + 1)}</span>
-              <Dropdown value={g.metric} onChange={(v) => setGoal(i, { metric: v })} options={metrics.map((m) => ({ value: m, label: m }))} aria-label="Metrika" />
-              <Dropdown
-                value={g.op}
-                onChange={(v) => setGoal(i, { op: v })}
-                options={[
-                  { value: 'gte' as const, label: 'najmanje (≥)' },
-                  { value: 'lte' as const, label: 'najviše (≤)' },
-                ]}
-                aria-label="Uslov"
-              />
-              <Input className="h-8 w-28" type="number" value={g.value} onChange={(e) => setGoal(i, { value: Number(e.target.value) || 0 })} />
-              <span className="flex-1 text-xs text-muted-foreground">{goalText(g, 'bs', fmt)}</span>
-              <Button size="icon-xs" variant="ghost" disabled={level.goals.length === 1} onClick={() => onChange((l) => void l.goals.splice(i, 1))}>
-                <Trash2 />
-              </Button>
-            </div>
-          ))}
+          {level.goals.map((g, i) => goalRow(g, i, '★'.repeat(i + 1), (x) => setGoal(i, x), () => onChange((l) => void l.goals.splice(i, 1))))}
           {sim && (
             <div className="grid gap-1 rounded-md border border-primary/40 p-2 text-sm">
               {sim.summary.map((s) => (
@@ -554,9 +587,21 @@ function LevelPanel({ campaign, level, base, layouts, onChange }: { campaign: Ca
                   {s}
                 </span>
               ))}
-              <span>Prijedlog: {sim.goals.map((g) => goalText(g, 'bs', fmt)).join(' · ')}</span>
+              <span>
+                Prijedlog: {sim.win ? `🏁 ${sim.win.map((g) => goalText(g, 'bs', fmt, game)).join(' i ')} · ` : ''}
+                {sim.goals.map((g) => goalText(g, 'bs', fmt, game)).join(' · ')}
+              </span>
               <div className="flex items-center gap-2">
-                <Button size="sm" onClick={() => onChange((l) => void (l.goals = sim.goals))}>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    onChange((l) => {
+                      l.goals = sim.goals;
+                      if (sim.win) l.win = sim.win;
+                      else delete l.win;
+                    })
+                  }
+                >
                   Primijeni ciljeve
                 </Button>
                 <span className="text-xs text-muted-foreground">{(sim.ms / 1000).toFixed(1)} s</span>

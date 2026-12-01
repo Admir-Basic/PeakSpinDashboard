@@ -165,7 +165,9 @@ export async function simulateSpider(rulesInput: unknown, runs = 100): Promise<S
 // ─────────────────────────── kampanje (PLAN A8.4) ───────────────────────────
 
 export interface LevelSuggestion {
-  goals: { metric: string; op: 'gte' | 'lte'; value: number }[];
+  /** uslov pobjede kad nije zadani za igru */
+  win?: { metric: string; op: 'gte' | 'lte' | 'eq'; value: number }[];
+  goals: { metric: string; op: 'gte' | 'lte' | 'eq'; value: number }[];
   summary: string[];
   ms: number;
 }
@@ -176,11 +178,11 @@ export interface LevelSuggestion {
  */
 export async function suggestLevelGoals(game: string, rulesInput: unknown, level: { id: string; seed?: string }, layoutInput?: unknown): Promise<LevelSuggestion> {
   const t0 = Date.now();
-  let s: { goals: LevelSuggestion['goals']; summary: string[] };
+  let s: { win?: LevelSuggestion['win']; goals: LevelSuggestion['goals']; summary: string[] };
   if (game === 'peaks' || game === 'mahjong') s = suggestPeaksGoals(PeaksRulesSchema.parse(rulesInput), PeaksLayoutSchema.parse(layoutInput), 200, `admin-${level.id}`);
   else if (game === 'freecell') s = suggestFreeCellGoals(FreeCellRulesSchema.parse(rulesInput), level.seed ?? 'admin');
   else if (game === 'spider') s = suggestSpiderGoals(SpiderRulesSchema.parse(rulesInput), level.seed ?? 'admin');
   else if (game === 'kockice') s = suggestKockiceGoals(KockiceRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
   else s = suggestSpinYambGoals(SpinYambRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
-  return { goals: s.goals, summary: s.summary, ms: Date.now() - t0 };
+  return { ...(s.win ? { win: s.win } : {}), goals: s.goals, summary: s.summary, ms: Date.now() - t0 };
 }
