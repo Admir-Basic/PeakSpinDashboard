@@ -180,6 +180,31 @@ function Field(p: { schema: JsonSchema; value: unknown; path: Path; set: (p: Pat
     const itemIsObject = s.items.type === 'object' || !!s.items.oneOf;
     const canAdd = s.maxItems === undefined || arr.length < s.maxItems;
     const canRemove = s.minItems === undefined || arr.length > s.minItems;
+    // niz izbora (npr. teme u store paketu): svaka stavka je padajući meni, nova = prva opcija koje još nema
+    const itemOptions = constOptions(s.items);
+    if (!itemIsObject && itemOptions) {
+      const free = itemOptions.filter((o) => !arr.includes(o));
+      return (
+        <Row s={p.schema} name={p.name} lang={lang} errs={errs} block={p.root}>
+          <div className="flex flex-wrap items-center gap-1">
+            {arr.length === 0 && <span className="text-xs text-muted-foreground">—</span>}
+            {arr.map((item, i) => (
+              <Dropdown key={i} className="min-w-28" value={String(item)} onChange={(raw) => p.set([...p.path, i], itemOptions.find((o) => String(o) === raw))} options={itemOptions.map((o) => ({ value: String(o), label: String(o) }))} />
+            ))}
+            {canRemove && arr.length > 0 && (
+              <Button size="icon-sm" variant="ghost" onClick={() => p.set(p.path, arr.slice(0, -1))} title="Ukloni zadnji">
+                <Trash2 />
+              </Button>
+            )}
+            {canAdd && free.length > 0 && (
+              <Button size="icon-sm" variant="ghost" onClick={() => p.set(p.path, [...arr, free[0]])} title="Dodaj">
+                <Plus />
+              </Button>
+            )}
+          </div>
+        </Row>
+      );
+    }
     if (!itemIsObject) {
       return (
         <Row s={p.schema} name={p.name} lang={lang} errs={errs} block={p.root}>

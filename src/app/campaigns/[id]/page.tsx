@@ -392,6 +392,16 @@ function ChapterCard({
               aria-label="Tema poglavlja"
             />
           </Field>
+          {/* PLAN A12: poglavlje može dati temu zauvijek (npr. finale kampanje) */}
+          <Field label="Nagrada: tema">
+            <Dropdown
+              className="w-full"
+              value={ch.reward.theme ?? 'none'}
+              onChange={(v) => update((x) => void (v === 'none' ? delete x.chapters[ci]!.reward.theme : (x.chapters[ci]!.reward.theme = v as ThemeId)))}
+              options={[{ value: 'none', label: 'bez teme' }, ...THEME_IDS.filter((id) => !THEMES[id].free).map((id) => ({ value: id, label: THEMES[id].name.bs }))]}
+              aria-label="Nagrada: tema"
+            />
+          </Field>
           {(['coins', 'xp', 'hints'] as const).map((k) => (
             <Field key={k} label={k === 'coins' ? 'Nagrada: coinsi' : k === 'xp' ? 'Nagrada: XP' : 'Nagrada: pomoći'}>
               <Input type="number" min={0} value={ch.reward[k]} onChange={(e) => update((x) => void (x.chapters[ci]!.reward[k] = Math.max(0, Number(e.target.value) || 0)))} />
