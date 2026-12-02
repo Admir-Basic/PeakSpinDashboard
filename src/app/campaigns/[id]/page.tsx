@@ -3,6 +3,8 @@
 import {
   CAMPAIGN_METRICS,
   CampaignSchema,
+  THEMES,
+  THEME_IDS,
   bossText,
   campaignBoss,
   campaignWin,
@@ -13,6 +15,7 @@ import {
   type CampaignChapter,
   type CampaignGoal,
   type CampaignLevel,
+  type ThemeId,
 } from '@peakspin/rules-schema';
 import { ArrowDown, ArrowUp, FlaskConical, Plus, Rocket, Save, Trash2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
@@ -378,6 +381,16 @@ function ChapterCard({
         <div className="grid grid-cols-4 gap-2">
           <Field label="★ za ulaz">
             <Input type="number" min={0} value={ch.starsToUnlock} onChange={(e) => update((x) => void (x.chapters[ci]!.starsToUnlock = Math.max(0, Number(e.target.value) || 0)))} />
+          </Field>
+          {/* tema poglavlja (PLAN A12.3): poglavlje se igra u kupovnoj temi, kao izlog prodavnice */}
+          <Field label="Tema poglavlja">
+            <Dropdown
+              className="w-full"
+              value={ch.theme ?? 'none'}
+              onChange={(v) => update((x) => void (v === 'none' ? delete x.chapters[ci]!.theme : (x.chapters[ci]!.theme = v as ThemeId)))}
+              options={[{ value: 'none', label: 'bez (izabrana tema igrača)' }, ...THEME_IDS.filter((id) => !THEMES[id].free).map((id) => ({ value: id, label: THEMES[id].name.bs }))]}
+              aria-label="Tema poglavlja"
+            />
           </Field>
           {(['coins', 'xp', 'hints'] as const).map((k) => (
             <Field key={k} label={k === 'coins' ? 'Nagrada: coinsi' : k === 'xp' ? 'Nagrada: XP' : 'Nagrada: pomoći'}>
