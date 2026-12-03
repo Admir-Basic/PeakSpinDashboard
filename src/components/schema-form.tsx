@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { type Lang, useLang } from '@/lib/lang';
 import { Dropdown } from '@/components/ui/dropdown';
+import { useThemeOptions } from '@/lib/themes';
 
 /**
  * Forma iz JSON Scheme (z.toJSONSchema iz rules-schema, iste opcije kao `pnpm gen:json`).
@@ -37,7 +38,26 @@ export type JsonSchema = {
   help?: { bs: string; en: string };
   unit?: string;
   lockedInRanked?: boolean;
+  /** polje sa temom (ugrađena ili iz kataloga): padajući meni tema */
+  themeKey?: boolean;
+  default?: unknown;
 };
+
+/** boja #rrggbb ili #rrggbbaa: polje sa biračem boje */
+const isColor = (s: JsonSchema) => !!s.pattern?.startsWith('^#[0-9a-fA-F]{6}');
+
+/** prazna stavka iz šeme (prvi element niza objekata, npr. nova tema u katalogu) */
+function blank(s: JsonSchema): unknown {
+  if (s.default !== undefined) return structuredClone(s.default);
+  const opts = constOptions(s);
+  if (opts) return opts[0];
+  if (s.type === 'object') return Object.fromEntries(Object.entries(s.properties ?? {}).map(([k, v]) => [k, blank(v)]));
+  if (s.type === 'array') return [];
+  if (s.type === 'boolean') return false;
+  if (s.type === 'integer' || s.type === 'number') return s.minimum ?? 0;
+  if (isColor(s)) return '#808080';
+  return '';
+}
 
 export type Path = (string | number)[];
 export type Issues = Map<string, string[]>;
@@ -246,6 +266,11 @@ function Field(p: { schema: JsonSchema; value: unknown; path: Path; set: (p: Pat
             <Plus /> Dodaj (kopija zadnjeg)
           </Button>
         )}
+        {canAdd && arr.length === 0 && (
+          <Button variant="outline" size="sm" className="justify-self-start" onClick={() => p.set(p.path, [blank(s.items!)])}>
+            <Plus /> Dodaj
+          </Button>
+        )}
         {errs && <Errors list={errs} />}
       </div>
     );
@@ -283,10 +308,41 @@ function Field(p: { schema: JsonSchema; value: unknown; path: Path; set: (p: Pat
     );
   }
 
+  // tema (ugrađena ili iz kataloga)
+  if (s.themeKey) return <ThemeField {...p} errs={errs} lang={lang} />;
+
+  // boja: birač boje + tekst (#rrggbbaa zadrži providnost)
+  if (isColor(s)) {
+    const v = String(p.value ?? '');
+    return (
+      <Row s={p.schema} name={p.name} lang={lang} errs={errs} compact={p.compact}>
+        <div className="flex items-center gap-1">
+          <input type="color" className="h-8 w-8 cursor-pointer rounded border bg-transparent p-0.5" value={/^#[0-9a-fA-F]{6}/.test(v) ? v.slice(0, 7) : '#808080'} onChange={(e) => p.set(p.path, e.target.value + v.slice(7))} />
+          <Input className="h-8 w-28 font-mono text-xs" value={v} onChange={(e) => p.set(p.path, e.target.value)} />
+        </div>
+      </Row>
+    );
+  }
+
   // string (id, asset, …)
   return (
     <Row s={p.schema} name={p.name} lang={lang} errs={errs} compact={p.compact}>
       <Input className="h-8 w-36" value={String(p.value ?? '')} onChange={(e) => p.set(p.path, e.target.value === '' && !p.schema.pattern ? undefined : e.target.value)} />
+    </Row>
+  );
+}
+
+function ThemeField(p: { schema: JsonSchema; value: unknown; path: Path; set: (p: Path, v: unknown) => void; name: string | number; compact?: boolean; errs?: string[]; lang: Lang }) {
+  const options = useThemeOptions();
+  const v = p.value === undefined ? '__none' : String(p.value);
+  return (
+    <Row s={p.schema} name={p.name} lang={p.lang} errs={p.errs} compact={p.compact}>
+      <Dropdown
+        className="min-w-36"
+        value={v}
+        onChange={(raw) => p.set(p.path, raw === '__none' ? undefined : raw)}
+        options={[{ value: '__none', label: '—' }, ...options, ...(v !== '__none' && !options.some((o) => o.value === v) ? [{ value: v, label: `${v} (nepoznata)` }] : [])]}
+      />
     </Row>
   );
 }

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getRewards, saveRewards } from '@/lib/api';
+import { resetThemeOptions } from '@/lib/themes';
 import { PageHeader } from '@/components/page-header';
 import { CardSkeleton, PageSkeleton, SchemaFormSkeleton } from '@/components/skeletons';
 
@@ -43,6 +44,8 @@ export default function RewardsPage() {
       if (!r.ok) return void toast.error(r.message ?? r.error);
       setVersion(r.data.version);
       setDirty(false);
+      // katalog tema se možda promijenio: izbor tema u kampanji i sezonama ga učita ponovo
+      resetThemeOptions();
       toast.success(`Sačuvano (v${r.data.version}). Važi odmah za nove partije.`);
     });
 

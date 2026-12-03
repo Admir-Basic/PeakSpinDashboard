@@ -3,8 +3,6 @@
 import {
   CAMPAIGN_METRICS,
   CampaignSchema,
-  THEMES,
-  THEME_IDS,
   bossText,
   campaignBoss,
   campaignWin,
@@ -15,7 +13,6 @@ import {
   type CampaignChapter,
   type CampaignGoal,
   type CampaignLevel,
-  type ThemeId,
 } from '@peakspin/rules-schema';
 import { ArrowDown, ArrowUp, FlaskConical, Plus, Rocket, Save, Trash2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
@@ -34,6 +31,7 @@ import { CAMPAIGN_GAME_NAME, STATUS_NAME, campaignEngine, defaultRules, rulesSch
 import { suggestLevelGoals, type LevelSuggestion } from '@/lib/simulate';
 import { PageHeader } from '@/components/page-header';
 import { Dropdown } from '@/components/ui/dropdown';
+import { useThemeOptions } from '@/lib/themes';
 import { CardSkeleton, FieldsCardSkeleton, PageSkeleton } from '@/components/skeletons';
 
 type Sel = { ci: number; li: number } | null;
@@ -330,6 +328,8 @@ function ChapterCard({
   update: (fn: (x: Campaign) => void) => void;
   onNewLevel: () => void;
 }) {
+  // kupovne ugrađene teme i teme iz kataloga (bez nove verzije aplikacije)
+  const themeOptions = useThemeOptions();
   const [story, setStory] = useState(false);
   const moveChapter = (d: -1 | 1) =>
     update((x) => {
@@ -387,8 +387,8 @@ function ChapterCard({
             <Dropdown
               className="w-full"
               value={ch.theme ?? 'none'}
-              onChange={(v) => update((x) => void (v === 'none' ? delete x.chapters[ci]!.theme : (x.chapters[ci]!.theme = v as ThemeId)))}
-              options={[{ value: 'none', label: 'bez (izabrana tema igrača)' }, ...THEME_IDS.filter((id) => !THEMES[id].free).map((id) => ({ value: id, label: THEMES[id].name.bs }))]}
+              onChange={(v) => update((x) => void (v === 'none' ? delete x.chapters[ci]!.theme : (x.chapters[ci]!.theme = v)))}
+              options={[{ value: 'none', label: 'bez (izabrana tema igrača)' }, ...themeOptions]}
               aria-label="Tema poglavlja"
             />
           </Field>
@@ -397,8 +397,8 @@ function ChapterCard({
             <Dropdown
               className="w-full"
               value={ch.reward.theme ?? 'none'}
-              onChange={(v) => update((x) => void (v === 'none' ? delete x.chapters[ci]!.reward.theme : (x.chapters[ci]!.reward.theme = v as ThemeId)))}
-              options={[{ value: 'none', label: 'bez teme' }, ...THEME_IDS.filter((id) => !THEMES[id].free).map((id) => ({ value: id, label: THEMES[id].name.bs }))]}
+              onChange={(v) => update((x) => void (v === 'none' ? delete x.chapters[ci]!.reward.theme : (x.chapters[ci]!.reward.theme = v)))}
+              options={[{ value: 'none', label: 'bez teme' }, ...themeOptions]}
               aria-label="Nagrada: tema"
             />
           </Field>
