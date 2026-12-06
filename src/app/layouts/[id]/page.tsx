@@ -1,7 +1,7 @@
 'use client';
 
 import { PEAKS_VARIANTS, compileLayout, standardTiles, type PeaksLayout, type PeaksVariant } from '@peakspin/rules-schema';
-import { KeyRound, Save, Sparkles, SquareStack, Trash2 } from 'lucide-react';
+import { KeyRound, Link2, Save, Sparkles, SquareStack, Trash2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -52,6 +52,9 @@ export default function LayoutEditor() {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  // grupa (Shift/Ctrl + klik): više karata pod jednim ključem, grupni lanac (PLAN A13.4)
+  const [group, setGroup] = useState<string[]>([]);
+  const [groupKey, setGroupKey] = useState<string>('');
   const [tool, setTool] = useState<'card' | 'key' | 'wild'>('card');
   const [layer, setLayer] = useState(0);
   const [dirty, setDirty] = useState(false);
@@ -85,6 +88,11 @@ export default function LayoutEditor() {
 
   const selected = draft?.tiles.find((t) => t.id === sel) ?? null;
   const keys = draft?.tiles.filter((t) => t.kind === 'key') ?? [];
+  const groupCards = draft?.tiles.filter((t) => group.includes(t.id) && t.kind === 'card') ?? [];
+  const lockGroup = (keyId: string | undefined) => {
+    const ids = new Set(groupCards.map((t) => t.id));
+    update((d) => ({ ...d, tiles: d.tiles.map((t) => (ids.has(t.id) ? { ...t, ...NO_OBSTACLE, ...(keyId ? { lockedByKey: keyId } : {}) } : t)) }));
+  };
 
   const nextId = (d: Draft) => {
     let n = d.tiles.length + 1;
@@ -262,12 +270,14 @@ export default function LayoutEditor() {
                 const color = Z_COLORS[t.z % Z_COLORS.length];
                 const isSel = t.id === sel;
                 const lockedBySelKey = selected?.kind === 'key' && t.lockedByKey === selected.id;
+                const inGroup = group.includes(t.id);
                 return (
                   <g
                     key={t.id}
                     transform={`translate(${t.x * W}, ${t.y * H})`}
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (e.shiftKey || e.ctrlKey || e.metaKey) return setGroup((g) => (g.includes(t.id) ? g.filter((x) => x !== t.id) : [...g, t.id]));
                       setSel(t.id);
                     }}
                     className="cursor-pointer"
@@ -277,8 +287,9 @@ export default function LayoutEditor() {
                       height={H - 2}
                       rx={4}
                       fill={t.kind === 'key' ? '#facc15' : t.kind === 'wild' ? '#a855f7' : isFree ? '#ffffff' : color}
-                      stroke={isSel ? '#f43f5e' : lockedBySelKey ? '#facc15' : '#00000066'}
-                      strokeWidth={isSel || lockedBySelKey ? 3 : 1}
+                      stroke={isSel ? '#f43f5e' : inGroup ? '#22d3ee' : lockedBySelKey ? '#facc15' : '#00000066'}
+                      strokeWidth={isSel || inGroup || lockedBySelKey ? 3 : 1}
+                      strokeDasharray={inGroup && !isSel ? '5 3' : undefined}
                     />
                     <text x={4} y={13} fontSize={10} fill={isFree || t.kind === 'key' ? '#111' : '#fff'} fontWeight={700}>
                       {t.kind === 'key' ? '🔑' : t.kind === 'wild' ? '★' : t.z}
@@ -296,7 +307,7 @@ export default function LayoutEditor() {
               })}
             </svg>
             <p className="mt-2 text-xs text-muted-foreground">
-              Klik na prazno mjesto dodaje pločicu (korak pola karte). Bijele su slobodne na startu. Strelice pomjeraju izabranu, PageUp/PageDown mijenja sloj, Delete briše.
+              Klik na prazno mjesto dodaje pločicu (korak pola karte). Bijele su slobodne na startu. Strelice pomjeraju izabranu, PageUp/PageDown mijenja sloj, Delete briše. Shift ili Ctrl + klik dodaje kartu u grupu (jedan ključ za više karata).
             </p>
           </CardContent>
         </Card>
@@ -311,6 +322,38 @@ export default function LayoutEditor() {
                     <li key={i}>{e}</li>
                   ))}
                 </ul>
+              </CardContent>
+            </Card>
+          )}
+
+          {group.length > 0 && (
+            <Card className="border-cyan-400/60">
+              <CardHeader>
+                <CardTitle className="text-sm">Grupa: {groupCards.length} karata</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-2 text-sm">
+                <p className="text-xs text-muted-foreground">
+                  Jedan ključ otključa sve karte grupe odjednom. Od 3 karte naviše aplikacija crta jedan veliki lanac oko grupe sa jednim lokotom. Ključ ne smije biti ispod karte iz grupe (ni posredno).
+                </p>
+                <label className="grid gap-1 text-xs">
+                  Ključ
+                  <Dropdown
+                    value={keys.some((k) => k.id === groupKey) ? groupKey : (keys[0]?.id ?? '')}
+                    onChange={(v) => setGroupKey(v)}
+                    options={keys.length ? keys.map((k) => ({ value: k.id, label: k.id })) : [{ value: '', label: 'nema ključa: dodaj alatom Ključ' }]}
+                  />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" disabled={!keys.length || groupCards.length === 0} onClick={() => lockGroup(keys.some((k) => k.id === groupKey) ? groupKey : keys[0]?.id)}>
+                    <Link2 /> Zaključaj grupu ključem
+                  </Button>
+                  <Button size="sm" variant="outline" disabled={groupCards.length === 0} onClick={() => lockGroup(undefined)}>
+                    Skini prepreke
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setGroup([])}>
+                    Poništi izbor
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -415,6 +458,12 @@ export default function LayoutEditor() {
                       />
                     </label>
                   </>
+                )}
+                {selected.kind === 'key' && (
+                  <p className="text-xs text-muted-foreground">
+                    Otključava: {draft.tiles.filter((t) => t.lockedByKey === selected.id).length} karata
+                    {draft.tiles.filter((t) => t.lockedByKey === selected.id).length >= 3 ? ' (grupni lanac)' : ''}
+                  </p>
                 )}
                 <p className="text-xs text-muted-foreground">Pokrivaju je: {(coveredBy.get(selected.id) ?? []).join(', ') || 'ništa (slobodna)'}</p>
                 <Button size="sm" variant="ghost" onClick={removeSel}>
