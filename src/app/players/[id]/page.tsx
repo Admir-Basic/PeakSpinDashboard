@@ -10,7 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { statsPlayer, type StatsPlayer } from '@/lib/api';
 import { CAMPAIGN_GAME_NAME } from '@/lib/rules';
-import { AD_KIND_NAME, COIN_ITEM_NAME, LEAGUE_NAME, PLATFORM_NAME, PLAY_GAME_NAME, PLAY_MODE_NAME, STORE_PRODUCT_NAME, ago, dayLabel, isOnline, localHours, num, pctOf, shopFromName, shopItemName, usd } from '@/lib/stats';
+import { AD_KIND_NAME, COIN_ITEM_NAME, LEAGUE_NAME, PLATFORM_NAME, PLAY_GAME_NAME, PLAY_MODE_NAME, STORE_PRODUCT_NAME, ago, dayLabel, isOnline, localHours, money, num, pctOf, shopFromName, shopItemName, usd } from '@/lib/stats';
+import { CountryLabel } from '@/components/country-label';
 
 /**
  * Jedan igrač: kad je bio online i koliko često ulazi (zadnjih 90 dana), koje igre igra i kako, dokle je sa
@@ -96,6 +97,11 @@ export default function PlayerPage() {
                 {p.appVersion ? ` · v${p.appVersion}` : ''}
               </Badge>
             )}
+            {p.country && (
+              <Badge variant="outline">
+                <CountryLabel code={p.country} />
+              </Badge>
+            )}
             <Badge variant={p.identities.length ? 'secondary' : 'outline'}>{p.identities.length ? 'registrovan' : `gost ${p.guestNumber}`}</Badge>
             {p.wallet.noAds && <Badge>bez reklama</Badge>}
             <Badge variant="outline">liga: {LEAGUE_NAME[p.leagueTier] ?? p.leagueTier}</Badge>
@@ -110,7 +116,11 @@ export default function PlayerPage() {
         <Kpi label="Partija ukupno" value={num(totalPlays)} sub={`pobjede ${pctOf(totalWins, totalPlays)} · online ${num(p.online.matches)} (${num(p.online.wins)} 🏆)`} />
         <Kpi label="Kampanje" value={`${num(stars)} ★`} sub={`od ${num(maxStars)} · ${p.campaigns.reduce((n, c) => n + c.cleared, 0)} nivoa pređeno`} />
         <Kpi label="Potrošio (store)" value={usd(m.iap.usd)} sub={`${num(m.iap.purchases)} kupovina${m.iap.refunds ? ` · ${m.iap.refunds} povrata` : ''}${m.iap.test ? ` · ${m.iap.test} test` : ''}`} />
-        <Kpi label="Reklame" value={num(m.ads.rewardedTotal + m.ads.interstitials)} sub={`${num(m.ads.rewardedTotal)} za nagradu · ${num(m.ads.interstitials)} između`} />
+        <Kpi
+          label="Reklame"
+          value={num(m.ads.rewardedTotal + m.ads.interstitials)}
+          sub={`${num(m.ads.rewardedTotal)} za nagradu · ${num(m.ads.interstitials)} između${m.ads.revenue.impressions ? ` · zarada ${money(m.ads.revenue.earnings, m.ads.revenue.currency ?? 'USD')}` : ''}`}
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">

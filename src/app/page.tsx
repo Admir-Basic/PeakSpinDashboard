@@ -12,9 +12,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { health, listMatches, resolveRules, statsOverview, type MatchSummary, type StatsOverview } from '@/lib/api';
+import { health, listMatches, resolveRules, statsOverview, type MatchSummary, type Money, type StatsOverview } from '@/lib/api';
 import { GAME_NAME, MODE_NAME, type GameId } from '@/lib/rules';
-import { AD_KIND_NAME, COIN_ITEM_NAME, PLATFORM_NAME, PLAY_GAME_NAME, PLAY_MODE_NAME, STORE_PRODUCT_NAME, ago, dayLabel, localHours, num, pctOf, shopFromName, shopItemName, usd } from '@/lib/stats';
+import { CountryLabel } from '@/components/country-label';
+import { AD_FORMAT_NAME, AD_KIND_NAME, COIN_ITEM_NAME, PLATFORM_NAME, PLAY_GAME_NAME, PLAY_MODE_NAME, STORE_PRODUCT_NAME, ago, dayLabel, localHours, money, num, pctOf, shopFromName, shopItemName, usd } from '@/lib/stats';
 
 type Active = { game: GameId; mode: string; id: string; version: number; name: string };
 const PERIODS = [7, 30, 90];
@@ -62,6 +63,8 @@ export default function Dashboard() {
   const games = [...new Set((active ?? []).map((a) => a.game))];
   const modes = active ? [...new Set(active.map((a) => a.mode))] : ['quick', 'race'];
   const series = s?.series ?? [];
+  // zarada od reklama: službeni AdMob izvještaj, inače procjena iz aplikacije; null = još nema zarade
+  const adEarnings = s ? (s.money.ads.admob?.earnings ?? (s.money.ads.revenue.impressions ? s.money.ads.revenue.earnings : null)) : null;
   const totalGames = series.reduce((n, d) => n + d.games, 0);
   const hours = s ? localHours(s.hoursUtc) : [];
 
@@ -110,7 +113,15 @@ export default function Dashboard() {
             <Kpi label="Igrača ukupno" value={num(s.players.total)} sub={`${num(s.players.registered)} registrovanih · +${num(s.players.newInPeriod)} novih`} />
             <Kpi label={`Partija (${days} d)`} value={num(totalGames)} sub={`${pctOf(s.active.period, s.players.total)} igrača aktivno`} />
             <Kpi label={`Prihod (${days} d)`} value={usd(s.money.iap.usd)} sub={`${num(s.money.iap.purchases)} kupovina · ${num(s.money.iap.payers)} platilaca`} />
-            <Kpi label={`Reklame (${days} d)`} value={num(s.money.ads.rewardedTotal + s.money.ads.interstitials)} sub={`${num(s.money.ads.rewardedTotal)} za nagradu · ${num(s.money.ads.interstitials)} između partija`} />
+            <Kpi
+              label={`Reklame (${days} d)`}
+              value={adEarnings !== null ? money(adEarnings, s.adCurrency) : num(s.money.ads.rewardedTotal + s.money.ads.interstitials)}
+              sub={
+                adEarnings !== null
+                  ? `${num(s.money.ads.admob?.impressions ?? s.money.ads.revenue.impressions)} prikaza · ${s.money.ads.admob ? 'AdMob' : 'procjena'}`
+                  : `${num(s.money.ads.rewardedTotal)} za nagradu · ${num(s.money.ads.interstitials)} između partija`
+              }
+            />
           </>
         )}
       </div>
@@ -137,6 +148,16 @@ export default function Dashboard() {
                 <StackBar parts={(['android', 'ios', 'unknown'] as const).map((p) => ({ label: PLATFORM_NAME[p]!, value: s.platforms.active[p], color: PLATFORM_COLOR[p] }))} />
                 <div className="text-xs text-muted-foreground">
                   Svi igrači: Android {num(s.platforms.all.android)} · iOS {num(s.platforms.all.ios)} · nepoznato {num(s.platforms.all.unknown)}
+                </div>
+                {/* PLAN A14.4: države (cijela mapa na stranici Države) */}
+                <div className="grid gap-2 border-t pt-4">
+                  <div className="flex items-baseline justify-between text-sm">
+                    <span className="font-medium">Države (aktivni)</span>
+                    <Link href="/countries" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
+                      Mapa i sve države ({num(s.countries.count)}) →
+                    </Link>
+                  </div>
+                  <BarList rows={s.countries.top.map((c) => ({ label: <CountryLabel code={c.country} />, value: c.active }))} empty="Još nema igrača sa poznatom državom." />
                 </div>
               </>
             )}
@@ -216,7 +237,7 @@ export default function Dashboard() {
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>Prihod po danu (store)</CardTitle>
-            <CardDescription>USD bruto kako ga javi RevenueCat (prije provizije Google Play / App Storea, ~15–30 %), bez vraćenih i test kupovina. Zarada od reklama je u AdMob konzoli.</CardDescription>
+            <CardDescription>USD bruto kako ga javi RevenueCat (prije provizije Google Play / App Storea, ~15–30 %), bez vraćenih i test kupovina. Zarada od reklama je u kartici Reklame.</CardDescription>
           </CardHeader>
           <CardContent>
             {!s ? (
@@ -229,18 +250,21 @@ export default function Dashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Reklame</CardTitle>
-            <CardDescription>Odgledane za nagradu (potvrdio AdMob) i prikazane između partija.</CardDescription>
+            <CardDescription>Odgledane za nagradu (potvrdio AdMob) i prikazane između partija, i zarada po vrsti (eCPM = zarada na 1.000 prikaza).</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="grid gap-5">
             {!s ? (
               <Skeleton className="h-40 w-full" />
             ) : (
-              <BarList
-                rows={[
-                  ...Object.entries(AD_KIND_NAME).map(([k, label]) => ({ label: `Za nagradu: ${label}`, value: s.money.ads.rewarded[k] ?? 0 })),
-                  { label: 'Između partija', value: s.money.ads.interstitials, sub: `${num(s.money.ads.interstitialPlayers)} igrača` },
-                ]}
-              />
+              <>
+                <BarList
+                  rows={[
+                    ...Object.entries(AD_KIND_NAME).map(([k, label]) => ({ label: `Za nagradu: ${label}`, value: s.money.ads.rewarded[k] ?? 0 })),
+                    { label: 'Između partija', value: s.money.ads.interstitials, sub: `${num(s.money.ads.interstitialPlayers)} igrača` },
+                  ]}
+                />
+                <AdEarnings money={s.money} />
+              </>
             )}
           </CardContent>
         </Card>
@@ -519,6 +543,61 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+/**
+ * PLAN A14.2: zarada od reklama po vrsti. Službeni AdMob izvještaj (kad je povezan) i procjena koju javlja aplikacija
+ * (AdMob "paid" događaj po prikazu). Test reklame javljaju 0.
+ */
+function AdEarnings({ money: m }: { money: Money }) {
+  const a = m.ads.admob;
+  const r = m.ads.revenue;
+  const rows = a ? a.byFormat : r.byFormat;
+  const cur = a?.currency ?? r.currency ?? 'USD';
+  return (
+    <div className="grid gap-2 border-t pt-4">
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="font-medium">Zarada</span>
+        <span className="text-xs text-muted-foreground">{a ? 'AdMob izvještaj' : 'procjena iz aplikacije'}</span>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-xs text-muted-foreground">Još nema zarade (test reklame javljaju 0; prave stižu sa pravim AdMob ID-jevima).</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Vrsta</TableHead>
+              <TableHead className="text-right">Prikazi</TableHead>
+              <TableHead className="text-right">Zarada</TableHead>
+              <TableHead className="text-right">eCPM</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((f) => (
+              <TableRow key={f.format}>
+                <TableCell>{AD_FORMAT_NAME(f.format)}</TableCell>
+                <TableCell className="text-right tabular-nums">{num(f.impressions)}</TableCell>
+                <TableCell className="text-right tabular-nums">{money(f.earnings, cur)}</TableCell>
+                <TableCell className="text-right tabular-nums">{f.ecpm !== null ? money(f.ecpm, cur) : '—'}</TableCell>
+              </TableRow>
+            ))}
+            <TableRow className="font-semibold">
+              <TableCell>Ukupno</TableCell>
+              <TableCell className="text-right tabular-nums">{num(a ? a.impressions : r.impressions)}</TableCell>
+              <TableCell className="text-right tabular-nums">{money(a ? a.earnings : r.earnings, cur)}</TableCell>
+              <TableCell className="text-right tabular-nums">{(a ? a.ecpm : r.ecpm) !== null ? money((a ? a.ecpm : r.ecpm)!, cur) : '—'}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      )}
+      {a && (
+        <div className="text-xs text-muted-foreground">
+          Zahtjevi {num(a.requests)} · popunjenost {a.matchRate !== null ? `${a.matchRate} %` : '—'} · klikovi {num(a.clicks)}
+          {r.impressions > 0 && ` · procjena iz aplikacije ${money(r.earnings, r.currency ?? cur)}`}
+        </div>
+      )}
     </div>
   );
 }

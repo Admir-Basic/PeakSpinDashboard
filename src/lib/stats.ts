@@ -73,6 +73,11 @@ export const LEAGUE_NAME = ['Bronza', 'Srebro', 'Zlato', 'Platina', 'Dijamant'];
 
 export const num = (n: number) => n.toLocaleString('bs-BA');
 export const usd = (n: number) => n.toLocaleString('bs-BA', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Iznos u valuti (zarada od reklama je u valuti AdMob naloga). */
+export const money = (n: number, currency = 'USD') =>
+  n.toLocaleString('bs-BA', { style: 'currency', currency: /^[A-Z]{3}$/.test(currency) ? currency : 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** vrsta reklame (AdMob FORMAT i naše vrste) */
+export const AD_FORMAT_NAME = (f: string) => ({ rewarded: 'Za nagradu', interstitial: 'Između partija', rewarded_interstitial: 'Nagrađena između partija', banner: 'Banner', native: 'Nativna', app_open: 'Pri otvaranju' })[f] ?? f;
 export const pctOf = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '—');
 export const dayLabel = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('bs-BA', { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
 

@@ -13,7 +13,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dropdown } from '@/components/ui/dropdown';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { statsPlayers, type StatsPlayerList } from '@/lib/api';
+import { statsCountries, statsPlayers, type StatsPlayerList } from '@/lib/api';
+import { CountryTag } from '@/components/country-label';
+import { countryName } from '@/lib/countries';
 import { PLATFORM_NAME, ago, isOnline, num, usd } from '@/lib/stats';
 
 const SORTS = [
@@ -47,16 +49,22 @@ function Players() {
   const params = useSearchParams();
   const sort = params.get('sort') ?? 'lastSeen';
   const platform = params.get('platform') ?? 'all';
+  const country = params.get('country') ?? 'all';
   const q = params.get('q') ?? '';
   const page = Number(params.get('page') ?? 0) || 0;
   const [text, setText] = useState(q);
   const [data, setData] = useState<StatsPlayerList | null>(null);
   const [loading, setLoading] = useState(true);
+  // PLAN A14.4: države za filter (one iz kojih ima igrača)
+  const [countryOptions, setCountryOptions] = useState<string[]>([]);
+  useEffect(() => {
+    void statsCountries(90).then((r) => r.ok && setCountryOptions(r.data.countries.filter((c) => c.country && c.players > 0).map((c) => c.country!).sort((a, b) => countryName(a).localeCompare(countryName(b), 'bs'))));
+  }, []);
 
   const set = (patch: Record<string, string | number | undefined>) => {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(patch)) {
-      if (v === undefined || v === '' || (k === 'page' && v === 0) || (k === 'sort' && v === 'lastSeen') || (k === 'platform' && v === 'all')) next.delete(k);
+      if (v === undefined || v === '' || (k === 'page' && v === 0) || (k === 'sort' && v === 'lastSeen') || (k === 'platform' && v === 'all') || (k === 'country' && v === 'all')) next.delete(k);
       else next.set(k, String(v));
     }
     router.replace(`${pathname}${next.size ? `?${next}` : ''}`, { scroll: false });
@@ -64,7 +72,7 @@ function Players() {
 
   useEffect(() => {
     let live = true;
-    void statsPlayers({ q, sort, page, platform: platform === 'all' ? undefined : platform }).then((r) => {
+    void statsPlayers({ q, sort, page, platform: platform === 'all' ? undefined : platform, country: country === 'all' ? undefined : country }).then((r) => {
       if (!live) return;
       setLoading(false);
       if (!r.ok) return void toast.error(r.message ?? r.error);
@@ -74,7 +82,7 @@ function Players() {
       live = false;
       setLoading(true);
     };
-  }, [q, sort, page, platform]);
+  }, [q, sort, page, platform, country]);
 
   const from = data ? data.page * data.pageSize : 0;
   return (
@@ -104,6 +112,17 @@ function Players() {
           )}
         </form>
         <Dropdown className="w-44" value={platform} onChange={(v) => set({ platform: v, page: 0 })} options={PLATFORMS} aria-label="Platforma" />
+        <Dropdown
+          className="w-52"
+          value={country}
+          onChange={(v) => set({ country: v, page: 0 })}
+          options={[
+            { value: 'all', label: 'Sve države' },
+            ...[...new Set([...countryOptions, ...(country !== 'all' && country !== 'unknown' ? [country] : [])])].map((c) => ({ value: c, label: `${countryName(c)} (${c})` })),
+            { value: 'unknown', label: 'Nepoznata država' },
+          ]}
+          aria-label="Država"
+        />
         <Dropdown className="w-56" value={sort} onChange={(v) => set({ sort: v, page: 0 })} options={SORTS} aria-label="Poredaj" />
       </div>
 
@@ -114,6 +133,7 @@ function Players() {
               <TableRow>
                 <TableHead>Igrač</TableHead>
                 <TableHead>Platforma</TableHead>
+                <TableHead>Država</TableHead>
                 <TableHead>Zadnji put</TableHead>
                 <TableHead className="text-right">Dana / ulazaka</TableHead>
                 <TableHead className="text-right">Partija</TableHead>
@@ -125,10 +145,10 @@ function Players() {
               </TableRow>
             </TableHeader>
             <TableBody className={loading && data ? 'opacity-60 transition-opacity' : ''}>
-              {!data && <TableRowsSkeleton rows={12} cols={10} />}
+              {!data && <TableRowsSkeleton rows={12} cols={11} />}
               {data?.rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={11} className="py-10 text-center text-muted-foreground">
                     Nema igrača za ovu pretragu.
                   </TableCell>
                 </TableRow>
@@ -147,6 +167,13 @@ function Players() {
                   <TableCell className="text-sm">
                     {p.platform ? PLATFORM_NAME[p.platform] : <span className="text-muted-foreground">—</span>}
                     {p.appVersion && <span className="ml-1 text-xs text-muted-foreground">v{p.appVersion}</span>}
+                  </TableCell>
+                  <TableCell className="text-sm whitespace-nowrap" title={p.country ? countryName(p.country) : undefined}>
+                    {p.country ? (
+                      <CountryTag code={p.country} />
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-sm whitespace-nowrap">
                     {isOnline(p.lastSeenAt) ? (

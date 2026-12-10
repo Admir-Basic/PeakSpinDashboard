@@ -213,8 +213,40 @@ export const economyStats = async (days: number) => call<EconomyStats>('GET', `/
 
 // ─────────────────────────── statistika (Pregled, Igrači) ───────────────────────────
 
+/** PLAN A14.2: zarada po prikazu (procjena iz aplikacije) */
+export interface AdRevenue {
+  currency: string | null;
+  earnings: number;
+  impressions: number;
+  ecpm: number | null;
+  byFormat: { format: string; earnings: number; impressions: number; players: number; ecpm: number | null }[];
+  otherCurrencies: string[];
+}
+/** PLAN A14.2: službeni AdMob izvještaj */
+export interface AdmobSummary {
+  currency: string;
+  earnings: number;
+  impressions: number;
+  requests: number;
+  clicks: number;
+  ecpm: number | null;
+  matchRate: number | null;
+  byFormat: { format: string; earnings: number; impressions: number; requests: number; clicks: number; ecpm: number | null }[];
+}
+export interface AdmobStatus {
+  connected: boolean;
+  last: { at: string; ok: boolean; rows?: number; error?: string } | null;
+}
 export interface Money {
-  ads: { rewarded: Record<string, number>; rewardedTotal: number; rewardedPlayers: number; interstitials: number; interstitialPlayers: number };
+  ads: {
+    rewarded: Record<string, number>;
+    rewardedTotal: number;
+    rewardedPlayers: number;
+    interstitials: number;
+    interstitialPlayers: number;
+    revenue: AdRevenue;
+    admob: AdmobSummary | null;
+  };
   shop: { items: { item: string; n: number; coins: number }[]; purchases: number; coins: number };
   iap: { products: { product: string; n: number; usd: number; refunds: number; refundedUsd: number; test: number }[]; purchases: number; usd: number; refunds: number; refundedUsd: number; test: number; payers: number };
 }
@@ -232,13 +264,44 @@ export interface StatsOverview {
   players: { total: number; registered: number; guests: number; newInPeriod: number; newToday: number };
   active: { now: number; today: number; week: number; month: number; period: number; inRooms: number; rooms: number };
   platforms: { all: PlatformSplit; active: PlatformSplit };
-  series: { day: string; players: number; opens: number; newPlayers: number; games: number; webViews: number; webVisitors: number; revenueUsd: number; purchases: number; rewardedAds: number; interstitials: number }[];
+  series: { day: string; players: number; opens: number; newPlayers: number; games: number; webViews: number; webVisitors: number; revenueUsd: number; purchases: number; rewardedAds: number; interstitials: number; adEarnings: number; admobEarnings: number | null }[];
   games: { game: string; players: number; plays: number; wins: number; modes: Record<string, number> }[];
   hoursUtc: number[];
   topPlayers: { id: string; name: string; platform: string | null; lastSeenAt: string; days: number; opens: number; games: number }[];
   web: { views: number; visitors: number; pages: { path: string; views: number; visitors: number }[]; referrers: { host: string; views: number }[] };
   money: Money;
   shop: ShopFunnel;
+  adCurrency: string;
+  countries: { top: { country: string; active: number }[]; count: number; unknown: number };
+  admob: AdmobStatus;
+}
+/** PLAN A14.4: jedna država (null = nepoznata) */
+export interface CountryRow {
+  country: string | null;
+  players: number;
+  registered: number;
+  inactive: number;
+  newPlayers: number;
+  activeToday: number;
+  activeWeek: number;
+  activeMonth: number;
+  activePeriod: number;
+  opens: number;
+  games: number;
+  iapUsd: number;
+  purchases: number;
+  payers: number;
+  adEarnings: number;
+  adImpressions: number;
+  admobEarnings: number | null;
+  admobImpressions: number | null;
+}
+export interface StatsCountries {
+  days: number;
+  adCurrency: string;
+  hasAdmob: boolean;
+  countries: CountryRow[];
+  admob: AdmobStatus;
 }
 export interface StatsPlayerRow {
   id: string;
@@ -247,6 +310,7 @@ export interface StatsPlayerRow {
   registered: boolean;
   platform: string | null;
   appVersion: string | null;
+  country: string | null;
   createdAt: string;
   lastSeenAt: string;
   activeDays: number;
@@ -271,6 +335,7 @@ export interface StatsPlayer {
   nickname: string | null;
   platform: string | null;
   appVersion: string | null;
+  country: string | null;
   createdAt: string;
   lastSeenAt: string;
   identities: { provider: string; email: string | null }[];
@@ -282,7 +347,7 @@ export interface StatsPlayer {
     opens30: number;
     activeDays90: number;
     avgGapDays: number | null;
-    days: { day: string; opens: number; interstitials: number; firstAt: string; lastAt: string; platform: string | null }[];
+    days: { day: string; opens: number; interstitials: number; firstAt: string; lastAt: string; platform: string | null; country: string | null }[];
     hoursUtc: number[];
   };
   games: { game: string; mode: string; plays: number; wins: number; best: number; last: string }[];
@@ -295,10 +360,12 @@ export interface StatsPlayer {
     allTime: Money;
     last30: Money;
     shop: ShopFunnel;
-    purchases: { transactionId: string; product: string; store: string; sandbox: boolean; priceUsd: number | null; price: number | null; currency: string | null; at: string; refundedAt: string | null }[];
+    purchases: { transactionId: string; product: string; store: string; sandbox: boolean; priceUsd: number | null; price: number | null; currency: string | null; country: string | null; at: string; refundedAt: string | null }[];
   };
 }
 export const statsOverview = async (days: number) => call<StatsOverview>('GET', `/admin/stats/overview?days=${days}`);
-export const statsPlayers = async (q: { q?: string; sort?: string; page?: number; platform?: string }) =>
+export const statsCountries = async (days: number) => call<StatsCountries>('GET', `/admin/stats/countries?days=${days}`);
+export const syncAdmob = async () => call<{ ok: boolean; rows?: number; error?: string }>('POST', '/admin/stats/admob/sync');
+export const statsPlayers = async (q: { q?: string; sort?: string; page?: number; platform?: string; country?: string }) =>
   call<StatsPlayerList>('GET', `/admin/stats/players?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`);
 export const statsPlayer = async (id: string) => call<StatsPlayer>('GET', `/admin/stats/players/${encodeURIComponent(id)}`);

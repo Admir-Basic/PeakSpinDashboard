@@ -81,6 +81,16 @@
   /* platforme na Pregledu (validirana kategorička paleta) */
   --chart-ios: #2a78d6;
   --chart-android: #1baf7a;
+  /* mapa država (PLAN A14.4): jedna boja, svijetlo = malo, tamno = mnogo; bez podataka = siva */
+  --map-0: #cce3fd;
+  --map-1: #9dc8f7;
+  --map-2: #6aabf1;
+  --map-3: #338ced;
+  --map-4: #2370cd;
+  --map-5: #1757ac;
+  --map-6: #0e3d7e;
+  --map-empty: #e7e9ee;
+  --map-border: #ffffff;
   --chart-unknown: #a3a29b;
   --radius: 0.625rem;
   --sidebar: oklch(0.99 0.004 265);
@@ -123,6 +133,16 @@
   --chart-5: oklch(0.7 0.18 25);
   --chart-ios: #3987e5;
   --chart-android: #199e70;
+  /* mapa država (PLAN A14.4): jedna boja, tamno = malo, svijetlo = mnogo; bez podataka = siva */
+  --map-0: #0e3d7e;
+  --map-1: #1757ac;
+  --map-2: #2370cd;
+  --map-3: #338ced;
+  --map-4: #6aabf1;
+  --map-5: #9dc8f7;
+  --map-6: #cce3fd;
+  --map-empty: #2a2f3a;
+  --map-border: #151922;
   --chart-unknown: #5d5c57;
   --sidebar: oklch(0.185 0.028 265);
   --sidebar-foreground: oklch(0.92 0.01 265);
