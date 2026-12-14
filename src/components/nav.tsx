@@ -15,7 +15,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     title: 'Sadržaj',
     items: [
       { href: '/rulesets', label: 'Pravila (RuleSet)', icon: ScrollText },
-      { href: '/layouts', label: 'Nivoi (Peaks)', icon: Grid3x3 },
+      { href: '/layouts', label: 'Nivoi (Solitaire)', icon: Grid3x3 },
       { href: '/campaigns', label: 'Kampanje', icon: Map },
     ],
   },

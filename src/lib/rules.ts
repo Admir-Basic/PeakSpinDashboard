@@ -15,7 +15,7 @@ import type { Issues, JsonSchema } from '@/components/schema-form';
 
 export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider';
 
-export const GAME_NAME: Record<GameId, string> = { peaks: 'Peaks', spinyamb: 'Spin Yamb', freecell: 'FreeCell', kockice: 'Kockice', spider: 'Spider' };
+export const GAME_NAME: Record<GameId, string> = { peaks: 'Solitaire', spinyamb: 'Pickup', freecell: 'FreeCell', kockice: 'Kockice', spider: 'Spider' };
 export const MODES = ['campaign', 'quick', 'race', 'challenge', 'tournament'] as const;
 export const MODE_NAME: Record<string, string> = { campaign: 'Kampanja', quick: 'Brza igra / solo', race: 'Utrka', challenge: 'Izazov', tournament: 'Turnir' };
 /** načini Peaksa (layout.variant, PLAN A1.9) */
@@ -51,5 +51,5 @@ export function validateRules(game: GameId, rules: unknown): { ok: boolean; issu
 }
 
 /** Igre sa kampanjom (PLAN A8): Mahjong je posebna kampanja, a pravila uzima od Peaksa. */
-export const CAMPAIGN_GAME_NAME: Record<string, string> = { peaks: 'Peaks', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Spin Yamb' };
+export const CAMPAIGN_GAME_NAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup' };
 export const campaignEngine = (game: string): GameId => (game === 'mahjong' ? 'peaks' : (game as GameId));

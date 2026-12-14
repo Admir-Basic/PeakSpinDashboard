@@ -33,12 +33,12 @@ const toDraft = (d: Draft) => ({ ...d, tiles: d.tiles.map(({ coveredBy: _c, ...t
 type Obstacle = 'none' | 'chain' | 'ice' | 'bomb' | 'suitLock';
 const NO_OBSTACLE = { lockedByKey: undefined, ice: undefined, bomb: undefined, suitLock: undefined };
 const obstacleOf = (t: TileLike): Obstacle => (t.lockedByKey ? 'chain' : t.ice ? 'ice' : t.bomb ? 'bomb' : t.suitLock ? 'suitLock' : 'none');
-const OBSTACLE_NAME: Record<Obstacle, string> = { none: 'bez prepreke', chain: 'lanac (ključ)', ice: 'led', bomb: 'bomba', suitLock: 'lokot boje' };
+const OBSTACLE_NAME: Record<Obstacle, string> = { none: 'bez prepreke', chain: 'lokot ključa', ice: 'led', bomb: 'bomba', suitLock: 'lokot boje' };
 
 /** Oznaka prepreke i bonusa na pločici u editoru. */
 function tileMarks(t: TileLike): string {
   const m: string[] = [];
-  if (t.lockedByKey) m.push('⛓');
+  if (t.lockedByKey) m.push('🔐');
   if (t.ice) m.push(`❄${t.ice}`);
   if (t.bomb) m.push(`💣${t.bomb}`);
   if (t.suitLock) m.push(`${t.suitLock.color === 'red' ? '♥' : '♠'}${t.suitLock.count}`);
@@ -333,7 +333,7 @@ export default function LayoutEditor() {
               </CardHeader>
               <CardContent className="grid gap-2 text-sm">
                 <p className="text-xs text-muted-foreground">
-                  Jedan ključ otključa sve karte grupe odjednom. Od 3 karte naviše aplikacija crta jedan veliki lanac oko grupe sa jednim lokotom. Ključ ne smije biti ispod karte iz grupe (ni posredno).
+                  Jedan ključ otključa sve karte grupe odjednom. Svaka karta grupe ima svoj lokot u boji ključa. Ključ ne smije biti ispod karte iz grupe (ni posredno).
                 </p>
                 <label className="grid gap-1 text-xs">
                   Ključ
@@ -462,7 +462,7 @@ export default function LayoutEditor() {
                 {selected.kind === 'key' && (
                   <p className="text-xs text-muted-foreground">
                     Otključava: {draft.tiles.filter((t) => t.lockedByKey === selected.id).length} karata
-                    {draft.tiles.filter((t) => t.lockedByKey === selected.id).length >= 3 ? ' (grupni lanac)' : ''}
+                    {draft.tiles.filter((t) => t.lockedByKey === selected.id).length >= 3 ? ' (grupa)' : ''}
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">Pokrivaju je: {(coveredBy.get(selected.id) ?? []).join(', ') || 'ništa (slobodna)'}</p>

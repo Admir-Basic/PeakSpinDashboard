@@ -91,7 +91,7 @@ export default function TournamentsPage() {
         title="Turniri"
         description={
           <>
-            Pri kreiranju server snimi seed (i nivo iz pool-a <code>quick</code> za Peaks) za svaki pokušaj, pa svi igraju iste rasporede. Pravila su objavljeni RuleSet za mod{' '}
+            Pri kreiranju server snimi seed (i nivo iz pool-a <code>quick</code> za Solitaire) za svaki pokušaj, pa svi igraju iste rasporede. Pravila su objavljeni RuleSet za mod{' '}
             <code>tournament</code> (ili ugrađena). Igraju samo registrovani; računa se najbolji pokušaj, a coinsi po mjestu se dijele kad turnir završi.
           </>
         }

@@ -19,7 +19,7 @@ const METRIC_HELP: Record<(typeof METRICS)[number], string> = {
   gamesPlayed: 'odigrane partije (solo, kampanja, utrka, turnir)',
   peaksCleared: 'očišćen sto u Peaksu',
   peaksStreak: 'partije sa nizom od bar `param` karata',
-  spinGoals: 'dostignuti ciljevi rundi u Spin Yambu',
+  spinGoals: 'dostignuti ciljevi rundi u igri Pickup',
   spinYamb: 'upisan Jamb (sve rolne isti simbol)',
   spinYambFirstRoll: 'Jamb u prvoj vrtnji runde',
   raceWins: 'pobjede u online/LAN utrci',

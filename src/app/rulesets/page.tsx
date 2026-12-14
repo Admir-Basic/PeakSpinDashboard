@@ -54,8 +54,8 @@ export default function RuleSetsPage() {
               value={game}
               onChange={(v) => setGame(v)}
               options={[
-                { value: 'spinyamb' as GameId, label: 'Spin Yamb' },
-                { value: 'peaks' as GameId, label: 'Peaks' },
+                { value: 'spinyamb' as GameId, label: 'Pickup' },
+                { value: 'peaks' as GameId, label: 'Solitaire' },
                 { value: 'freecell' as GameId, label: 'FreeCell' },
                 { value: 'kockice' as GameId, label: 'Kockice' },
                 { value: 'spider' as GameId, label: 'Spider' },
