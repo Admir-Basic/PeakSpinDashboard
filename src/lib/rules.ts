@@ -9,13 +9,15 @@ import {
   KockiceRulesSchema,
   SPIDER_DEFAULT_RULES,
   SpiderRulesSchema,
+  BLOCKS_DEFAULT_RULES,
+  BlocksRulesSchema,
 } from '@peakspin/rules-schema';
 import { z } from 'zod';
 import type { Issues, JsonSchema } from '@/components/schema-form';
 
-export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider';
+export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider' | 'blocks';
 
-export const GAME_NAME: Record<GameId, string> = { peaks: 'Solitaire', spinyamb: 'Pickup', freecell: 'FreeCell', kockice: 'Kockice', spider: 'Spider' };
+export const GAME_NAME: Record<GameId, string> = { peaks: 'Solitaire', spinyamb: 'Pickup', freecell: 'FreeCell', kockice: 'Kockice', spider: 'Spider', blocks: 'Blokovi' };
 export const MODES = ['campaign', 'quick', 'race', 'challenge', 'tournament'] as const;
 export const MODE_NAME: Record<string, string> = { campaign: 'Kampanja', quick: 'Brza igra / solo', race: 'Utrka', challenge: 'Izazov', tournament: 'Turnir' };
 /** načini Peaksa (layout.variant, PLAN A1.9) */
@@ -24,9 +26,9 @@ export const VARIANT_NAME: Record<string, string> = { tripeaks: 'TriPeaks', golf
 export const STATUS_NAME: Record<string, string> = { draft: 'Nacrt', published: 'Objavljeno', archived: 'Arhivirano' };
 
 export const rulesSchema = (game: GameId) =>
-  game === 'peaks' ? PeaksRulesSchema : game === 'freecell' ? FreeCellRulesSchema : game === 'kockice' ? KockiceRulesSchema : game === 'spider' ? SpiderRulesSchema : SpinYambRulesSchema;
+  game === 'peaks' ? PeaksRulesSchema : game === 'freecell' ? FreeCellRulesSchema : game === 'kockice' ? KockiceRulesSchema : game === 'spider' ? SpiderRulesSchema : game === 'blocks' ? BlocksRulesSchema : SpinYambRulesSchema;
 export const defaultRules = (game: GameId) =>
-  structuredClone(game === 'peaks' ? PEAKS_DEFAULT_RULES : game === 'freecell' ? FREECELL_DEFAULT_RULES : game === 'kockice' ? KOCKICE_DEFAULT_RULES : game === 'spider' ? SPIDER_DEFAULT_RULES : SPINYAMB_MULTIPLAYER_RULES);
+  structuredClone(game === 'peaks' ? PEAKS_DEFAULT_RULES : game === 'freecell' ? FREECELL_DEFAULT_RULES : game === 'kockice' ? KOCKICE_DEFAULT_RULES : game === 'spider' ? SPIDER_DEFAULT_RULES : game === 'blocks' ? BLOCKS_DEFAULT_RULES : SPINYAMB_MULTIPLAYER_RULES);
 
 /** Ista JSON Schema kao packages/docs/schema/*.rules.schema.json (pnpm gen:json), samo napravljena u letu. */
 const cache = new Map<GameId, JsonSchema>();

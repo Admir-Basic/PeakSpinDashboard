@@ -30,7 +30,7 @@ async function call<T>(method: string, path: string, body?: unknown, admin = tru
   }
 }
 
-export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider';
+export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider' | 'blocks';
 export type Target =
   | { type: 'global' }
   | { type: 'modes'; modes: string[] }

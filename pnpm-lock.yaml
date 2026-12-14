@@ -14,6 +14,9 @@ importers:
       '@peakspin/bots':
         specifier: workspace:*
         version: link:packages/bots
+      '@peakspin/engine-blocks':
+        specifier: workspace:*
+        version: link:packages/engine-blocks
       '@peakspin/engine-core':
         specifier: workspace:*
         version: link:packages/engine-core
@@ -117,6 +120,9 @@ importers:
 
   packages/bots:
     dependencies:
+      '@peakspin/engine-blocks':
+        specifier: workspace:*
+        version: link:../engine-blocks
       '@peakspin/engine-freecell':
         specifier: workspace:*
         version: link:../engine-freecell
@@ -132,6 +138,18 @@ importers:
       '@peakspin/engine-spinyamb':
         specifier: workspace:*
         version: link:../engine-spinyamb
+      '@peakspin/rng':
+        specifier: workspace:*
+        version: link:../rng
+      '@peakspin/rules-schema':
+        specifier: workspace:*
+        version: link:../rules-schema
+
+  packages/engine-blocks:
+    dependencies:
+      '@peakspin/engine-core':
+        specifier: workspace:*
+        version: link:../engine-core
       '@peakspin/rng':
         specifier: workspace:*
         version: link:../rng
@@ -203,6 +221,9 @@ importers:
 
   packages/net:
     dependencies:
+      '@peakspin/engine-blocks':
+        specifier: workspace:*
+        version: link:../engine-blocks
       '@peakspin/engine-core':
         specifier: workspace:*
         version: link:../engine-core

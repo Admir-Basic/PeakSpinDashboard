@@ -59,6 +59,7 @@ export default function RuleSetsPage() {
                 { value: 'freecell' as GameId, label: 'FreeCell' },
                 { value: 'kockice' as GameId, label: 'Kockice' },
                 { value: 'spider' as GameId, label: 'Spider' },
+                { value: 'blocks' as GameId, label: 'Blokovi' },
               ]}
             />
           </label>

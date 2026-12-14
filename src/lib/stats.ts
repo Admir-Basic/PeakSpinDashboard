@@ -16,6 +16,7 @@ export const PLAY_GAME_NAME: Record<string, string> = {
   kockice: 'Kockice',
   spinyamb: 'Pickup',
   'spinyamb-classic': 'Pickup klasik',
+  blocks: 'Blokovi',
 };
 export const PLAY_MODE_NAME: Record<string, string> = { solo: 'Solo', offline: 'Bez interneta', campaign: 'Kampanja', daily: 'Izazov dana', race: 'Utrka', tournament: 'Turnir' };
 export const PLATFORM_NAME: Record<string, string> = { android: 'Android', ios: 'iOS', unknown: 'Nepoznato' };
