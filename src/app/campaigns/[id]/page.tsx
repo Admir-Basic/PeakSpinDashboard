@@ -52,6 +52,7 @@ const BOSS_DEFAULT: Record<Campaign['game'], Record<string, unknown>> = {
   spider: { boss: { autoDealMoves: 25 } },
   kockice: { scoring: { noTriples: true } },
   spinyamb: { boss: { requiredCombo: 'full_house' } },
+  blocks: { boss: { riseSec: 25 } },
 };
 
 /** izmjena pravila bez boss dijela (boss.* i scoring.noTriples) */

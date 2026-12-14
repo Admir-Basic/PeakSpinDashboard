@@ -1,7 +1,7 @@
 'use server';
 
-import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestFreeCellGoals, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
-import { FreeCellRulesSchema, KockiceRulesSchema, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
+import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestBlocksGoals, suggestFreeCellGoals, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
+import { BlocksRulesSchema, FreeCellRulesSchema, KockiceRulesSchema, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const quantile = (xs: number[], q: number) => {
@@ -183,6 +183,7 @@ export async function suggestLevelGoals(game: string, rulesInput: unknown, level
   else if (game === 'freecell') s = suggestFreeCellGoals(FreeCellRulesSchema.parse(rulesInput), level.seed ?? 'admin');
   else if (game === 'spider') s = suggestSpiderGoals(SpiderRulesSchema.parse(rulesInput), level.seed ?? 'admin');
   else if (game === 'kockice') s = suggestKockiceGoals(KockiceRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
+  else if (game === 'blocks') s = suggestBlocksGoals(BlocksRulesSchema.parse(rulesInput), 40, `admin-${level.id}`);
   else s = suggestSpinYambGoals(SpinYambRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
   return { ...(s.win ? { win: s.win } : {}), goals: s.goals, summary: s.summary, ms: Date.now() - t0 };
 }
