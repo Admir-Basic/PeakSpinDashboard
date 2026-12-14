@@ -29,6 +29,7 @@ const METRIC_HELP: Record<(typeof METRICS)[number], string> = {
   campaignPerfect: 'nivoi kampanje sa prve 3★ (svaki jednom)',
   solved: 'riješene partije FreeCella ili Spidera (opciono samo `gameId`)',
   kockiceTarget: 'dostignut cilj u Kockicama',
+  blocksLines: 'obrisani redovi u Blokovima (zbir svih partija)',
 };
 
 /** Misije (dnevne/sedmične), dostignuća i sedmični grupni izazov. Svaka izmjena je nova verzija. */

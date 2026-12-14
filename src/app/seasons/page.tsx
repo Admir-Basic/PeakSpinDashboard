@@ -31,6 +31,7 @@ const GAMES: { id: string; name: string }[] = [
   { id: 'spider-hard', name: 'Spider teško' },
   { id: 'spinyamb', name: 'Pickup sprint' },
   { id: 'spinyamb-classic', name: 'Pickup klasik' },
+  { id: 'blocks', name: 'Blokovi' },
 ];
 
 /** Sezone (kalendarski mjesec): pravila (nova verzija pri svakoj izmjeni) i poredak tekuće / prošle sezone. */

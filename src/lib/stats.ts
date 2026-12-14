@@ -62,7 +62,7 @@ const SHOP_FROM: Record<string, string> = {
   home: 'Početna',
   campaign: 'Kampanja',
 };
-const HUB_GAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup' };
+const HUB_GAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup', blocks: 'Blokovi' };
 export const shopFromName = (k: string) => {
   // ekran igre: hub-<igra>-hints / hub-<igra>-energy
   const hub = /^hub-([a-z]+)-(hints|energy)$/.exec(k);

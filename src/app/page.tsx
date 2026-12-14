@@ -51,7 +51,7 @@ export default function Dashboard() {
       const h = await health();
       setUp(h.ok);
       if (!h.ok) return (setDownMsg(h.message ?? h.error), setActive([]), setMatches([]));
-      const pairs = (['peaks', 'spinyamb', 'freecell', 'kockice', 'spider'] as const).flatMap((g) => ['quick', 'race'].map((m) => [g, m] as const));
+      const pairs = (['peaks', 'spinyamb', 'freecell', 'kockice', 'spider', 'blocks'] as const).flatMap((g) => ['quick', 'race'].map((m) => [g, m] as const));
       const res = await Promise.all(pairs.map(([g, m]) => resolveRules(g, m)));
       setActive(res.flatMap((r, i) => (r.ok ? [{ game: pairs[i]![0], mode: pairs[i]![1], ...r.data }] : [])));
       const m = await listMatches();
