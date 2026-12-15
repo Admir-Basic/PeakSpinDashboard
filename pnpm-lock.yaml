@@ -239,6 +239,9 @@ importers:
 
   packages/net:
     dependencies:
+      '@peakspin/engine-blockfit':
+        specifier: workspace:*
+        version: link:../engine-blockfit
       '@peakspin/engine-blocks':
         specifier: workspace:*
         version: link:../engine-blocks

@@ -1,0 +1,42 @@
+# Push na main: provjera tipova (lint ima starih grešaka, pa još nije u CI), pa deploy na server (uputstvo: ../backend/deploy/DEPLOY.md).
+# Deploy radi tek kad u repozitoriju postoji varijabla DEPLOY_ENABLED = true i tajne SSH_HOST, SSH_USER, SSH_KEY, SSH_KNOWN_HOSTS.
+name: Test i deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dashboard
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec next typegen
+      - run: pnpm typecheck
+
+  deploy:
+    needs: test
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH ključ
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Kopiraj kod na server
+        run: rsync -az --delete --exclude .git --exclude node_modules --exclude .env -e "ssh -i ~/.ssh/id_deploy" ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/peakspin/dashboard/"
+      - name: Build i restart
+        run: ssh -i ~/.ssh/id_deploy "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" "sh /opt/peakspin/backend/deploy/deploy.sh dashboard"
