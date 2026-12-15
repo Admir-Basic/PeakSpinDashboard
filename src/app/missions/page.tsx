@@ -33,6 +33,8 @@ const METRIC_HELP: Record<(typeof METRICS)[number], string> = {
   blockfitLines: 'očišćene linije u Slagalici (zbir svih partija)',
   blockfitCombo: 'partije Slagalice sa nizom (combo) od bar `param`',
   blockfitPerfect: 'prazne table u Slagalici (zbir svih partija)',
+  ludoWins: 'pobjede u igri Ne ljuti se (solo protiv botova i online)',
+  ludoCaptures: 'pojedene tuđe figure u igri Ne ljuti se (zbir svih partija)',
 };
 
 /** Misije (dnevne/sedmične), dostignuća i sedmični grupni izazov. Svaka izmjena je nova verzija. */
