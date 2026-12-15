@@ -6,7 +6,7 @@ export const metadata = { title: 'Prijava · PeakSpin Admin' };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   return (
-    <div className="flex min-h-[80vh] w-full items-center justify-center">
+    <div className="w-full">
       <LoginForm next={next ?? '/'} mode={authMode()} />
     </div>
   );
