@@ -53,6 +53,7 @@ const BOSS_DEFAULT: Record<Campaign['game'], Record<string, unknown>> = {
   kockice: { scoring: { noTriples: true } },
   spinyamb: { boss: { requiredCombo: 'full_house' } },
   blocks: { boss: { riseSec: 25 } },
+  blockfit: { boss: { stoneEvery: 4, stones: 2 } },
 };
 
 /** izmjena pravila bez boss dijela (boss.* i scoring.noTriples) */

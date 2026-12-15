@@ -30,6 +30,9 @@ const METRIC_HELP: Record<(typeof METRICS)[number], string> = {
   solved: 'riješene partije FreeCella ili Spidera (opciono samo `gameId`)',
   kockiceTarget: 'dostignut cilj u Kockicama',
   blocksLines: 'obrisani redovi u Blokovima (zbir svih partija)',
+  blockfitLines: 'očišćene linije u Slagalici (zbir svih partija)',
+  blockfitCombo: 'partije Slagalice sa nizom (combo) od bar `param`',
+  blockfitPerfect: 'prazne table u Slagalici (zbir svih partija)',
 };
 
 /** Misije (dnevne/sedmične), dostignuća i sedmični grupni izazov. Svaka izmjena je nova verzija. */

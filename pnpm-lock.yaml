@@ -14,6 +14,9 @@ importers:
       '@peakspin/bots':
         specifier: workspace:*
         version: link:packages/bots
+      '@peakspin/engine-blockfit':
+        specifier: workspace:*
+        version: link:packages/engine-blockfit
       '@peakspin/engine-blocks':
         specifier: workspace:*
         version: link:packages/engine-blocks
@@ -120,6 +123,9 @@ importers:
 
   packages/bots:
     dependencies:
+      '@peakspin/engine-blockfit':
+        specifier: workspace:*
+        version: link:../engine-blockfit
       '@peakspin/engine-blocks':
         specifier: workspace:*
         version: link:../engine-blocks
@@ -138,6 +144,18 @@ importers:
       '@peakspin/engine-spinyamb':
         specifier: workspace:*
         version: link:../engine-spinyamb
+      '@peakspin/rng':
+        specifier: workspace:*
+        version: link:../rng
+      '@peakspin/rules-schema':
+        specifier: workspace:*
+        version: link:../rules-schema
+
+  packages/engine-blockfit:
+    dependencies:
+      '@peakspin/engine-core':
+        specifier: workspace:*
+        version: link:../engine-core
       '@peakspin/rng':
         specifier: workspace:*
         version: link:../rng

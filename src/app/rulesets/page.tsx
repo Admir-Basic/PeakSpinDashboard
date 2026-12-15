@@ -60,6 +60,7 @@ export default function RuleSetsPage() {
                 { value: 'kockice' as GameId, label: 'Kockice' },
                 { value: 'spider' as GameId, label: 'Spider' },
                 { value: 'blocks' as GameId, label: 'Blokovi' },
+                { value: 'blockfit' as GameId, label: 'Slagalica' },
               ]}
             />
           </label>
