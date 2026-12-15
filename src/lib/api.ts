@@ -115,6 +115,21 @@ export interface AppVersionUsage {
 export const getAppVersion = async () => call<{ version: number; settings: AppVersionSettings; usage: AppVersionUsage[] }>('GET', '/admin/app-version');
 export const saveAppVersion = async (settings: AppVersionSettings) => call<{ version: number; settings: AppVersionSettings }>('PUT', '/admin/app-version', settings);
 
+// push obavijesti (backend src/push.ts)
+export interface PushStats {
+  configured: { android: boolean; ios: boolean };
+  tokens: { android: number; ios: number };
+  players: number;
+}
+export interface PushSend {
+  target: 'all' | 'android' | 'ios' | 'player';
+  playerId?: string;
+  title: { bs: string; en: string };
+  body: { bs: string; en: string };
+}
+export const getPushStats = async () => call<PushStats>('GET', '/admin/push');
+export const sendPush = async (msg: PushSend) => call<{ sent: number; failed: number; removed: number; tokens: number }>('POST', '/admin/push/send', msg);
+
 export const getSeasons = async () => call<MissionSettings>('GET', '/admin/seasons');
 export const saveSeasons = async (rules: unknown) => call<MissionSettings>('PUT', '/admin/seasons', rules);
 export interface SeasonBoard {
