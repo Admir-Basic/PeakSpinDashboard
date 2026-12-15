@@ -7,6 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { LangProvider } from '@/lib/lang';
 import { PrefsProvider } from '@/lib/prefs';
 import { SIDEBAR_COOKIE, THEME_COOKIE, type Theme } from '@/lib/prefs-shared';
+import { ACCESS_COOKIE, readAccess } from '@/lib/session';
 import './globals.css';
 
 const geistSans = Geist({ variable: '--font-sans', subsets: ['latin', 'latin-ext'] });
@@ -25,6 +26,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const raw = jar.get(THEME_COOKIE)?.value;
   const theme: Theme = raw === 'light' || raw === 'dark' ? raw : 'system';
   const collapsed = jar.get(SIDEBAR_COOKIE)?.value === 'collapsed';
+  const access = await readAccess(jar.get(ACCESS_COOKIE)?.value);
+  const me = access ? { username: access.u, role: access.r } : null;
   return (
     <html lang="bs" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${theme === 'dark' ? 'dark' : ''}`} suppressHydrationWarning>
       <head>{theme === 'system' && <script dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
@@ -32,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PrefsProvider initialTheme={theme} initialCollapsed={collapsed}>
           <LangProvider>
             <TooltipProvider delay={150}>
-              <Nav />
+              <Nav me={me} />
               <main className="min-w-0 flex-1 px-5 pt-5 pb-10 xl:px-8">{children}</main>
             </TooltipProvider>
             <Toaster richColors position="bottom-right" />

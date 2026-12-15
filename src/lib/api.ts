@@ -5,21 +5,22 @@
  * nikad ne ide u browser.
  */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, verifySession } from './session';
-
-const BASE = process.env.GAME_SERVER_HTTP ?? 'http://127.0.0.1:2568';
-const TOKEN = process.env.ADMIN_TOKEN ?? 'dev-admin';
+import { ACCESS_COOKIE, ADMIN_TOKEN as TOKEN, BACKEND as BASE, authMode, readAccess } from './session';
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; error: string; message?: string; issues?: unknown };
 
 async function call<T>(method: string, path: string, body?: unknown, admin = true): Promise<ApiResult<T>> {
-  // proxy već čuva stranice; ovo je druga brava za server akcije
-  if (!(await verifySession((await cookies()).get(SESSION_COOKIE)?.value))) return { ok: false, status: 401, error: 'UNAUTHORIZED', message: 'Prijava je istekla.' };
+  // proxy već čuva stranice; ovo je druga brava za server akcije (backend još provjeri sesiju i nalog)
+  const access = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!(await readAccess(access))) return { ok: false, status: 401, error: 'UNAUTHORIZED', message: 'Prijava je istekla. Osvježi stranicu.' };
   try {
     const res = await fetch(`${BASE}${path}`, {
       method,
       cache: 'no-store',
-      headers: { ...(admin ? { 'x-admin-token': TOKEN } : {}), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+      headers: {
+        ...(admin ? { 'x-admin-token': TOKEN, ...(authMode() === 'accounts' && access ? { authorization: `Bearer ${access}` } : {}) } : {}),
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -369,3 +370,46 @@ export const syncAdmob = async () => call<{ ok: boolean; rows?: number; error?: 
 export const statsPlayers = async (q: { q?: string; sort?: string; page?: number; platform?: string; country?: string }) =>
   call<StatsPlayerList>('GET', `/admin/stats/players?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`);
 export const statsPlayer = async (id: string) => call<StatsPlayer>('GET', `/admin/stats/players/${encodeURIComponent(id)}`);
+
+// ─────────────────────────── admin nalozi (backend src/admin-auth.ts) ───────────────────────────
+export interface AdminUserDto {
+  id: string;
+  username: string;
+  email: string;
+  role: 'owner' | 'admin';
+  disabled: boolean;
+  createdAt: string;
+  createdBy: string | null;
+  lastLoginAt: string | null;
+  passwordChangedAt: string;
+  activeSessions: number;
+}
+export interface AdminSessionDto {
+  id: string;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+  ip: string | null;
+  userAgent: string | null;
+  current: boolean;
+}
+export interface AdminAuditDto {
+  id: string;
+  at: string;
+  adminId: string | null;
+  username: string;
+  action: string;
+  status: number | null;
+  ip: string | null;
+}
+export const getMe = async () => call<{ user: AdminUserDto; sessions: AdminSessionDto[] }>('GET', '/admin/me');
+export const updateMe = async (email: string) => call<AdminUserDto>('PATCH', '/admin/me', { email });
+export const changeMyPassword = async (current: string, next: string) => call<{ ok: true }>('POST', '/admin/me/password', { current, next });
+export const revokeAdminSession = async (id: string) => call<{ ok: true }>('DELETE', `/admin/sessions/${encodeURIComponent(id)}`);
+export const listAdmins = async () => call<AdminUserDto[]>('GET', '/admin/admins');
+export const createAdmin = async (input: { username: string; email: string; password: string }) => call<AdminUserDto>('POST', '/admin/admins', input);
+export const updateAdmin = async (id: string, input: { email?: string; disabled?: boolean }) => call<AdminUserDto>('PATCH', `/admin/admins/${encodeURIComponent(id)}`, input);
+export const setAdminPassword = async (id: string, password: string) => call<AdminUserDto>('POST', `/admin/admins/${encodeURIComponent(id)}/password`, { password });
+export const deleteAdmin = async (id: string) => call<{ ok: true }>('DELETE', `/admin/admins/${encodeURIComponent(id)}`);
+export const logoutAdmin = async (id: string) => call<{ ok: true }>('POST', `/admin/admins/${encodeURIComponent(id)}/logout`);
+export const listAudit = async (adminId?: string) => call<AdminAuditDto[]>('GET', `/admin/audit?limit=200${adminId ? `&adminId=${encodeURIComponent(adminId)}` : ''}`);

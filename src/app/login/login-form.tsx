@@ -4,8 +4,11 @@ import { useActionState, useState, type CSSProperties, type ReactNode } from 're
 import { login } from './actions';
 
 const MESSAGES: Record<string, string> = {
-  wrong: 'Pogrešna lozinka.',
-  locked: 'Dashboard je zaključan: na serveru nije postavljen DASHBOARD_PASSWORD.',
+  wrong: 'Pogrešno korisničko ime ili lozinka.',
+  missing: 'Upiši korisničko ime (ili email) i lozinku.',
+  many: 'Previše pogrešnih pokušaja. Pokušaj ponovo za 15 minuta.',
+  disabled: 'Ovaj nalog je ugašen. Javi se vlasniku.',
+  down: 'Server igre trenutno ne odgovara. Pokušaj malo kasnije.',
 };
 
 /** Igre (boje kao na web stranici), red čipova ispod naslova. */
@@ -96,11 +99,13 @@ const FLOATERS: { node: ReactNode; left: string; top: string; w: string; r: numb
  * Prijava u dashboard: tamna "kontrolna soba" igre (uvijek tamna, i kad je dashboard u svijetloj temi):
  * sjaj u bojama znaka, stvari iz svih igara lebde, staklena kartica sa znakom koji se vrti i čipovi igara.
  */
-export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'password' | 'locked' }) {
-  const [error, action, pending] = useActionState(login, mode === 'locked' ? 'locked' : null);
+export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'accounts' }) {
+  const [error, action, pending] = useActionState(login, null);
   const [show, setShow] = useState(false);
+  // forma se poslije slanja isprazni; ime ostaje upisano kad prijava ne prođe
+  const [name, setName] = useState('');
   return (
-    <div className="login-scene fixed inset-0 z-50 grid place-items-center overflow-hidden bg-[#070b17] px-4 text-white">
+    <div className="login-scene fixed inset-0 z-50 overflow-x-hidden overflow-y-auto bg-[#070b17] text-white">
       {/* sjaj: zeleni vrh lijevo, ljubičasti desno, zlatni luk iznad */}
       <div className="login-glow pointer-events-none absolute -top-40 -left-40 size-[34rem] rounded-full bg-[#3fbf7f]/25 blur-3xl" />
       <div className="login-glow pointer-events-none absolute -right-40 -bottom-40 size-[34rem] rounded-full bg-[#8f5fd6]/25 blur-3xl" style={{ animationDelay: '-4s' }} />
@@ -119,6 +124,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'passwo
         </div>
       ))}
 
+      <div className="relative flex min-h-full items-center justify-center px-4 py-8">
       <div className="login-in relative w-full max-w-md">
         <div className="rounded-3xl border border-white/10 bg-[#0e1426]/95 p-7 sm:bg-[#0e1426]/80 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-8">
           <div className="flex flex-col items-center text-center">
@@ -151,6 +157,30 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'passwo
             <input type="hidden" name="next" value={next} />
             {mode !== 'open' && (
               <label className="grid gap-1.5">
+                <span className="text-sm font-semibold text-white/80">Korisničko ime ili email</span>
+                <span className="relative">
+                  <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base" aria-hidden>
+                    👤
+                  </span>
+                  <input
+                    id="login"
+                    name="login"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    autoFocus
+                    required
+                    className="h-12 w-full rounded-xl border border-white/15 bg-black/30 pr-3 pl-11 text-white outline-none transition placeholder:text-white/30 focus:border-[#ffcc33] focus:ring-2 focus:ring-[#ffcc33]/30"
+                    placeholder="admir"
+                  />
+                </span>
+              </label>
+            )}
+            {mode !== 'open' && (
+              <label className="grid gap-1.5">
                 <span className="text-sm font-semibold text-white/80">Lozinka</span>
                 <span className="relative">
                   <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base" aria-hidden>
@@ -161,9 +191,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'passwo
                     name="password"
                     type={show ? 'text' : 'password'}
                     autoComplete="current-password"
-                    autoFocus
                     required
-                    disabled={mode === 'locked'}
                     className="h-12 w-full rounded-xl border border-white/15 bg-black/30 pr-12 pl-11 text-white outline-none transition placeholder:text-white/30 focus:border-[#ffcc33] focus:ring-2 focus:ring-[#ffcc33]/30 disabled:opacity-50"
                     placeholder="••••••••"
                   />
@@ -179,7 +207,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'passwo
                 </span>
               </label>
             )}
-            {mode === 'open' && <p className="text-sm text-white/60">Razvoj: DASHBOARD_PASSWORD nije postavljen, ulaz je slobodan.</p>}
+            {mode === 'open' && <p className="text-sm text-white/60">Razvoj: nalozi nisu uključeni (DASHBOARD_PASSWORD / DASHBOARD_ACCOUNTS), ulaz je slobodan.</p>}
             {error && (
               <p key={error + String(pending)} className="login-shake rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                 {MESSAGES[error] ?? error}
@@ -187,7 +215,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'passwo
             )}
             <button
               type="submit"
-              disabled={pending || mode === 'locked'}
+              disabled={pending}
               className="login-btn relative mt-1 h-12 overflow-hidden rounded-xl bg-gradient-to-b from-[#ffd84d] to-[#f0a500] font-extrabold text-[#1b1400] shadow-lg shadow-[#f0a500]/25 transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
             >
               {pending ? 'Ulazim…' : '▶ Uđi'}
@@ -195,6 +223,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'passwo
           </form>
         </div>
         <p className="mt-4 text-center text-xs text-white/35">PeakSpin Admin · Spill the Games</p>
+      </div>
       </div>
     </div>
   );

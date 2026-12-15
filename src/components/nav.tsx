@@ -1,6 +1,6 @@
 'use client';
 
-import { type LucideIcon, CalendarRange, Coins, Gauge, Globe, Grid3x3, LogOut, Mail, Map, Monitor, Moon, PanelLeftClose, PanelLeftOpen, ScrollText, ShoppingCart, Sun, Target, Trophy, Users } from 'lucide-react';
+import { type LucideIcon, Crown, ShieldCheck, CalendarRange, Coins, Gauge, Globe, Grid3x3, LogOut, Mail, Map, Monitor, Moon, PanelLeftClose, PanelLeftOpen, ScrollText, ShoppingCart, Sun, Target, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/login/actions';
@@ -32,6 +32,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     ],
   },
   { title: 'Podrška', items: [{ href: '/contact', label: 'Kontakt', icon: Mail }] },
+  { title: 'Pristup', items: [{ href: '/admins', label: 'Admini i pristup', icon: ShieldCheck }] },
 ];
 
 const THEMES: { value: Theme; label: string; icon: LucideIcon }[] = [
@@ -55,7 +56,7 @@ function Hint({ show, label, children }: { show: boolean; label: string; childre
  * Sidebar: grupe stranica, tema (svijetla / sistem / tamna), jezik labela iz šeme, odjava. Sklapa se na same
  * ikonice (dugme dole ili Ctrl/Cmd + B); stanje i tema se pamte u kolačićima (`src/lib/prefs.tsx`).
  */
-export function Nav() {
+export function Nav({ me }: { me: { username: string; role: 'owner' | 'admin' } | null }) {
   const path = usePathname();
   const { lang, setLang } = useLang();
   const { theme, setTheme, collapsed, toggleSidebar } = usePrefs();
@@ -145,6 +146,26 @@ export function Nav() {
               ))}
             </div>
           </div>
+        )}
+        {me && (
+          <Hint show={collapsed} label={`${me.username} · ${me.role === 'owner' ? 'vlasnik' : 'admin'}`}>
+            <Link
+              href="/admins"
+              className={`flex h-10 items-center gap-2.5 rounded-lg text-sm hover:bg-sidebar-accent/60 ${collapsed ? 'justify-center' : 'px-2'}`}
+              aria-label="Moj nalog"
+            >
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold/15 text-xs font-bold text-gold uppercase">{me.username.slice(0, 2)}</span>
+              {!collapsed && (
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate font-semibold">{me.username}</span>
+                  <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                    {me.role === 'owner' && <Crown className="size-3 text-gold" />}
+                    {me.role === 'owner' ? 'Vlasnik' : 'Admin'}
+                  </span>
+                </span>
+              )}
+            </Link>
+          </Hint>
         )}
         <form action={logout}>
           <Hint show={collapsed} label="Odjava">
