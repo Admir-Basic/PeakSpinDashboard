@@ -96,6 +96,25 @@ export interface MissionSettings {
 export const getMissions = async () => call<MissionSettings>('GET', '/admin/missions');
 export const saveMissions = async (rules: unknown) => call<MissionSettings>('PUT', '/admin/missions', rules);
 
+// verzija aplikacije: najnovija u storu i najmanja dozvoljena, po platformi (backend src/app-version.ts)
+export interface AppPlatformVersion {
+  latest: string;
+  minimum: string;
+  storeUrl: string;
+}
+export interface AppVersionSettings {
+  android: AppPlatformVersion;
+  ios: AppPlatformVersion;
+  message: { bs: string; en: string };
+}
+export interface AppVersionUsage {
+  platform: 'android' | 'ios';
+  appVersion: string;
+  players: number;
+}
+export const getAppVersion = async () => call<{ version: number; settings: AppVersionSettings; usage: AppVersionUsage[] }>('GET', '/admin/app-version');
+export const saveAppVersion = async (settings: AppVersionSettings) => call<{ version: number; settings: AppVersionSettings }>('PUT', '/admin/app-version', settings);
+
 export const getSeasons = async () => call<MissionSettings>('GET', '/admin/seasons');
 export const saveSeasons = async (rules: unknown) => call<MissionSettings>('PUT', '/admin/seasons', rules);
 export interface SeasonBoard {

@@ -1,6 +1,6 @@
 'use client';
 
-import { type LucideIcon, Crown, ShieldCheck, CalendarRange, Coins, Gauge, Globe, Grid3x3, LogOut, Mail, Map, Monitor, Moon, PanelLeftClose, PanelLeftOpen, ScrollText, ShoppingCart, Sun, Target, Trophy, Users } from 'lucide-react';
+import { type LucideIcon, Crown, ShieldCheck, Smartphone, CalendarRange, Coins, Gauge, Globe, Grid3x3, LogOut, Mail, Map, Monitor, Moon, PanelLeftClose, PanelLeftOpen, ScrollText, ShoppingCart, Sun, Target, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/login/actions';
@@ -32,6 +32,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     ],
   },
   { title: 'Podrška', items: [{ href: '/contact', label: 'Kontakt', icon: Mail }] },
+  { title: 'Aplikacija', items: [{ href: '/app-version', label: 'Verzija aplikacije', icon: Smartphone }] },
   { title: 'Pristup', items: [{ href: '/admins', label: 'Admini i pristup', icon: ShieldCheck }] },
 ];
 
