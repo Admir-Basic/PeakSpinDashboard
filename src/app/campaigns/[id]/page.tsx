@@ -54,6 +54,7 @@ const BOSS_DEFAULT: Record<Campaign['game'], Record<string, unknown>> = {
   spinyamb: { boss: { requiredCombo: 'full_house' } },
   blocks: { boss: { riseSec: 25 } },
   blockfit: { boss: { stoneEvery: 4, stones: 2 } },
+  ludo: { trail: { avalanche: { every: 5, zone: 6 } } },
 };
 
 /** izmjena pravila bez boss dijela (boss.* i scoring.noTriples) */
