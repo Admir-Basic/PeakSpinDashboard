@@ -47,6 +47,9 @@ importers:
       '@peakspin/engine-spinyamb':
         specifier: workspace:*
         version: link:packages/engine-spinyamb
+      '@peakspin/engine-tictac':
+        specifier: workspace:*
+        version: link:packages/engine-tictac
       '@peakspin/rng':
         specifier: workspace:*
         version: link:packages/rng
@@ -162,6 +165,9 @@ importers:
       '@peakspin/engine-spinyamb':
         specifier: workspace:*
         version: link:../engine-spinyamb
+      '@peakspin/engine-tictac':
+        specifier: workspace:*
+        version: link:../engine-tictac
       '@peakspin/rng':
         specifier: workspace:*
         version: link:../rng
@@ -291,6 +297,18 @@ importers:
         specifier: workspace:*
         version: link:../rules-schema
 
+  packages/engine-tictac:
+    dependencies:
+      '@peakspin/engine-core':
+        specifier: workspace:*
+        version: link:../engine-core
+      '@peakspin/rng':
+        specifier: workspace:*
+        version: link:../rng
+      '@peakspin/rules-schema':
+        specifier: workspace:*
+        version: link:../rules-schema
+
   packages/net:
     dependencies:
       '@peakspin/bots':
@@ -329,6 +347,9 @@ importers:
       '@peakspin/engine-spinyamb':
         specifier: workspace:*
         version: link:../engine-spinyamb
+      '@peakspin/engine-tictac':
+        specifier: workspace:*
+        version: link:../engine-tictac
       '@peakspin/protocol':
         specifier: workspace:*
         version: link:../protocol

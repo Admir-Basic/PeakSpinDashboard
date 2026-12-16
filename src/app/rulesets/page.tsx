@@ -64,6 +64,7 @@ export default function RuleSetsPage() {
                 { value: 'hexa' as GameId, label: 'Saće' },
                 { value: 'ludo' as GameId, label: 'Ne ljuti se' },
                 { value: 'five' as GameId, label: 'Pet u nizu' },
+                { value: 'tictac' as GameId, label: 'Iks-oks' },
               ]}
             />
           </label>

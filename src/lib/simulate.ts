@@ -1,7 +1,8 @@
 'use server';
 
-import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestBlockFitGoals, suggestHexaGoals, suggestBlocksGoals, suggestFreeCellGoals, suggestLudoGoals, suggestFiveGoals, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
-import { BlockFitRulesSchema, HexaRulesSchema, BlocksRulesSchema, FreeCellRulesSchema, KockiceRulesSchema, LudoRulesSchema, FiveRulesSchema, withBoosters, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
+import { TictacEngine } from '@peakspin/engine-tictac';
+import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestBlockFitGoals, suggestHexaGoals, suggestBlocksGoals, suggestFreeCellGoals, suggestLudoGoals, suggestFiveGoals, suggestTictacGoals, tictacForcedWin, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
+import { BlockFitRulesSchema, HexaRulesSchema, BlocksRulesSchema, FreeCellRulesSchema, KockiceRulesSchema, LudoRulesSchema, FiveRulesSchema, TictacRulesSchema, type TictacRules, withBoosters, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const quantile = (xs: number[], q: number) => {
@@ -176,6 +177,16 @@ export interface LevelSuggestion {
  * "Simuliraj" na nivou kampanje: pravila kampanje igre + izmjena nivoa, bot odigra nivo i predloži ciljeve
  * (iste funkcije kao `pnpm gen:campaign`, pa su prijedlozi isti kao za generisane nivoe).
  */
+/** Iks-oks zadatak (početna pozicija): najmanji broj poteza za sigurnu pobjedu protiv najboljeg odgovora (do 4). */
+function tictacPuzzleMoves(rules: TictacRules): number | undefined {
+  let s = TictacEngine.createGame({ rules, seed: 'admin-puzzle', setup: { colors: [0, 1] } });
+  const r = TictacEngine.applyAction(s, { type: 'start', at: 0 });
+  if (!r.ok) return undefined;
+  s = r.state;
+  for (let n = 1; n <= 4; n++) if (tictacForcedWin(s, n)) return n;
+  return undefined;
+}
+
 export async function suggestLevelGoals(game: string, rulesInput: unknown, level: { id: string; seed?: string }, layoutInput?: unknown): Promise<LevelSuggestion> {
   const t0 = Date.now();
   let s: { win?: LevelSuggestion['win']; goals: LevelSuggestion['goals']; summary: string[] };
@@ -188,6 +199,10 @@ export async function suggestLevelGoals(game: string, rulesInput: unknown, level
   else if (game === 'hexa') s = suggestHexaGoals(withBoosters(HexaRulesSchema.parse(rulesInput), 'campaign'), 30, `admin-${level.id}`);
   else if (game === 'ludo') s = suggestLudoGoals(LudoRulesSchema.parse(rulesInput), 40, `admin-${level.id}`);
   else if (game === 'five') s = suggestFiveGoals(FiveRulesSchema.parse(rulesInput), 24, `admin-${level.id}`);
+  else if (game === 'tictac') {
+    const tr = TictacRulesSchema.parse(rulesInput);
+    s = suggestTictacGoals(tr, 16, `admin-${level.id}`, tr.preset.length ? tictacPuzzleMoves(tr) : undefined);
+  }
   else s = suggestSpinYambGoals(SpinYambRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
   return { ...(s.win ? { win: s.win } : {}), goals: s.goals, summary: s.summary, ms: Date.now() - t0 };
 }

@@ -57,6 +57,8 @@ const BOSS_DEFAULT: Record<Campaign['game'], Record<string, unknown>> = {
   ludo: { trail: { avalanche: { every: 5, zone: 6 } } },
   hexa: { boss: { stoneEvery: 4, stones: 1 } },
   five: { boss: { doubleEvery: 4 } },
+  // Iks-oks: Spužva (svako drži 3 znaka); drugi boss je "Direktor igra prvi" (first: 1, srednji ili težak bot)
+  tictac: { fade: 3 },
 };
 
 /** izmjena pravila bez boss dijela (boss.* i scoring.noTriples) */

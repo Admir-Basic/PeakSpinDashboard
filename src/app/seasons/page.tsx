@@ -36,6 +36,7 @@ const GAMES: { id: string; name: string }[] = [
   { id: 'ludo', name: 'Ne ljuti se' },
   { id: 'hexa', name: 'Saće' },
   { id: 'five', name: 'Pet u nizu' },
+  { id: 'tictac', name: 'Iks-oks' },
 ];
 
 /** Sezone (kalendarski mjesec): pravila (nova verzija pri svakoj izmjeni) i poredak tekuće / prošle sezone. */
