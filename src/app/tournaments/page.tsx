@@ -33,7 +33,7 @@ export default function TournamentsPage() {
     id: '',
     bs: '',
     en: '',
-    gameId: 'peaks' as 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider' | 'blockfit',
+    gameId: 'peaks' as 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider' | 'blockfit' | 'hexa',
     variant: 'tripeaks' as PeaksVariant,
     attempts: 3,
     startsAt: local(now),
@@ -117,7 +117,7 @@ export default function TournamentsPage() {
           <div className="grid gap-1 lg:col-span-2">
             <Label>Igra</Label>
             <div className="flex flex-wrap gap-1.5">
-              {(['peaks', 'spinyamb', 'freecell', 'kockice', 'spider', 'blockfit'] as const).map((g) => (
+              {(['peaks', 'spinyamb', 'freecell', 'kockice', 'spider', 'blockfit', 'hexa'] as const).map((g) => (
                 <Button key={g} type="button" variant={form.gameId === g ? 'default' : 'outline'} size="sm" onClick={() => set('gameId', g)}>
                   {GAME_NAME[g]}
                 </Button>

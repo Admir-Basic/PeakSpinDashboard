@@ -19,6 +19,7 @@ export const PLAY_GAME_NAME: Record<string, string> = {
   blocks: 'Blokovi',
   blockfit: 'Slagalica',
   ludo: 'Ne ljuti se',
+  hexa: 'Saće',
 };
 export const PLAY_MODE_NAME: Record<string, string> = { solo: 'Solo', offline: 'Bez interneta', campaign: 'Kampanja', daily: 'Izazov dana', race: 'Utrka', tournament: 'Turnir' };
 export const PLATFORM_NAME: Record<string, string> = { android: 'Android', ios: 'iOS', unknown: 'Nepoznato' };
@@ -64,7 +65,7 @@ const SHOP_FROM: Record<string, string> = {
   home: 'Početna',
   campaign: 'Kampanja',
 };
-const HUB_GAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup', blocks: 'Blokovi', blockfit: 'Slagalica', ludo: 'Ne ljuti se' };
+const HUB_GAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup', blocks: 'Blokovi', blockfit: 'Slagalica', ludo: 'Ne ljuti se', hexa: 'Saće' };
 export const shopFromName = (k: string) => {
   // ekran igre: hub-<igra>-hints / hub-<igra>-energy
   const hub = /^hub-([a-z]+)-(hints|energy)$/.exec(k);

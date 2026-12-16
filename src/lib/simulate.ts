@@ -1,7 +1,7 @@
 'use server';
 
-import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestBlockFitGoals, suggestBlocksGoals, suggestFreeCellGoals, suggestLudoGoals, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
-import { BlockFitRulesSchema, BlocksRulesSchema, FreeCellRulesSchema, KockiceRulesSchema, LudoRulesSchema, withBoosters, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
+import { playFreeCell, playKockice, playPeaks, playSpider, playSpinYamb, suggestBlockFitGoals, suggestHexaGoals, suggestBlocksGoals, suggestFreeCellGoals, suggestLudoGoals, suggestKockiceGoals, suggestPeaksGoals, suggestSpiderGoals, suggestSpinYambGoals } from '@peakspin/bots';
+import { BlockFitRulesSchema, HexaRulesSchema, BlocksRulesSchema, FreeCellRulesSchema, KockiceRulesSchema, LudoRulesSchema, withBoosters, PeaksLayoutSchema, PeaksRulesSchema, SpiderRulesSchema, SpinYambRulesSchema } from '@peakspin/rules-schema';
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const quantile = (xs: number[], q: number) => {
@@ -185,6 +185,7 @@ export async function suggestLevelGoals(game: string, rulesInput: unknown, level
   else if (game === 'kockice') s = suggestKockiceGoals(KockiceRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
   else if (game === 'blocks') s = suggestBlocksGoals(BlocksRulesSchema.parse(rulesInput), 40, `admin-${level.id}`);
   else if (game === 'blockfit') s = suggestBlockFitGoals(withBoosters(BlockFitRulesSchema.parse(rulesInput), 'campaign'), 40, `admin-${level.id}`);
+  else if (game === 'hexa') s = suggestHexaGoals(withBoosters(HexaRulesSchema.parse(rulesInput), 'campaign'), 30, `admin-${level.id}`);
   else if (game === 'ludo') s = suggestLudoGoals(LudoRulesSchema.parse(rulesInput), 40, `admin-${level.id}`);
   else s = suggestSpinYambGoals(SpinYambRulesSchema.parse(rulesInput), 200, `admin-${level.id}`);
   return { ...(s.win ? { win: s.win } : {}), goals: s.goals, summary: s.summary, ms: Date.now() - t0 };
