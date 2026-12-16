@@ -115,7 +115,7 @@ export default function RuleSetEditor() {
             <Badge variant={rs.status === 'published' ? 'default' : 'secondary'}>
               {STATUS_NAME[rs.status]} v{rs.version}
             </Badge>
-            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+            {dirty && <Badge variant="destructive" data-update-busy>nesačuvano</Badge>}
           </>
         }
         description={rs.status === 'published' ? `Objavljena verzija se ne mijenja. Čuvanje izmjena pravi nacrt v${rs.version + 1}, a v${rs.version} važi dok se nacrt ne objavi.` : undefined}

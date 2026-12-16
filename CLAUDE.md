@@ -42,3 +42,9 @@ pnpm lint
 - Next 16 ima svoja pravila (vidi `AGENTS.md` i `node_modules/next/dist/docs`). `cacheComponents` je isključen.
 - Ikonice (`src/app/icon.svg`, `apple-icon.png`, `favicon.ico`, `public/logo.svg`) pravi `pnpm gen:icons` u `../app`.
 - Postojeći lint nalazi (`no-explicit-any` u `api.ts`, `set-state-in-effect` u `lang.tsx`, neke stranice) su stari; nove datoteke drže lint čistim.
+
+## Nova verzija (2026-12-16)
+- `pnpm build` prvo pokrene `scripts/build-id.mjs`: nova oznaka u `public/version.json` (u `.gitignore`), a `next.config.ts` (funkcija po fazi) je ugradi kao `NEXT_PUBLIC_BUILD_ID`; u `next dev` je `dev` i provjere nema.
+- `src/lib/update-watch.ts` (ista kopija u ../website i ../dashboard) provjerava `/version.json` svake minute i kad se prozor vrati u fokus. Nova oznaka: kad se ništa ne radi (nijedno polje promijenjeno od ulaska u njega, nema fokusa u polju, otvorenog prozora `[role=dialog]` ni `[data-update-busy]`, a 8 s bez dodira / tipke / skrola) stranica se osvježi sama i vrati skrol; inače `UpdateBanner` (`src/components/update-banner.tsx`) pokaže plutajuću traku dole sa Osvježi. Klik na link ovog sajta i promjena puta (router) tada idu punim učitavanjem. Ista oznaka se iznova učitava najviše jednom (`update-watch:tried` u sessionStorage), da keš ne napravi petlju.
+- Proba bez deploya: `pnpm build`, pokrenuti build, pa u `public/version.json` (web: `out/version.json`) upisati drugu oznaku.
+- `proxy.ts` pušta `/version.json` bez prijave (provjera radi i na /login). Editori sa "nesačuvano" imaju `data-update-busy` na bedžu, pa se tada nikad ne osvježava samo. Lokalna proba: launch `dashboard-prod` (`next start`, port 3101).

@@ -191,7 +191,7 @@ export default function CampaignEditor() {
             <Badge variant={stored.status === 'published' ? 'default' : 'secondary'}>
               v{stored.version} · {STATUS_NAME[stored.status]}
             </Badge>
-            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+            {dirty && <Badge variant="destructive" data-update-busy>nesačuvano</Badge>}
           </>
         }
         description={`${c.chapters.length} poglavlja · ${totalLevels} nivoa · ★ ${totalLevels * 3}`}

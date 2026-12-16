@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { Nav } from '@/components/nav';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { UpdateBanner } from '@/components/update-banner';
 import { LangProvider } from '@/lib/lang';
 import { PrefsProvider } from '@/lib/prefs';
 import { SIDEBAR_COOKIE, THEME_COOKIE, type Theme } from '@/lib/prefs-shared';
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <main className="min-w-0 flex-1 px-5 pt-5 pb-10 xl:px-8">{children}</main>
             </TooltipProvider>
             <Toaster richColors position="bottom-right" />
+            <UpdateBanner />
           </LangProvider>
         </PrefsProvider>
       </body>

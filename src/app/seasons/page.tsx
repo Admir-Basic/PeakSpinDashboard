@@ -113,7 +113,7 @@ export default function SeasonsPage() {
         badge={
           <>
             <Badge variant="outline">v{version}</Badge>
-            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+            {dirty && <Badge variant="destructive" data-update-busy>nesačuvano</Badge>}
           </>
         }
         description={<>Sezona je kalendarski mjesec (UTC). Bodovi su zbir najboljih rezultata u mjesecu (partije sa serverskim seedom, kao rang lista). Nagrade po mjestu server dijeli jednom, prvim zahtjevom poslije kraja mjeseca.</>}

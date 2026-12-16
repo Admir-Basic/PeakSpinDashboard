@@ -109,7 +109,7 @@ export default function AppVersionPage() {
         badge={
           <>
             <Badge variant="outline">v{version}</Badge>
-            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+            {dirty && <Badge variant="destructive" data-update-busy>nesačuvano</Badge>}
           </>
         }
         description={

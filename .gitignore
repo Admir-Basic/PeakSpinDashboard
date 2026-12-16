@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# oznaka verzije, pravi je scripts/build-id.mjs pri buildu
+/public/version.json

@@ -211,7 +211,7 @@ export default function LayoutEditor() {
               {id} · v{draft.version}
             </Badge>
             <Badge>{VARIANT_NAME[draft.variant ?? 'tripeaks']}</Badge>
-            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+            {dirty && <Badge variant="destructive" data-update-busy>nesačuvano</Badge>}
           </>
         }
         actions={

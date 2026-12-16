@@ -36,6 +36,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // sve osim /login, Next statike i ikonica
-  matcher: ['/((?!login|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|logo.svg).*)'],
+  // sve osim /login, Next statike, ikonica i oznake verzije (provjera nove verzije radi i na prijavi)
+  matcher: ['/((?!login|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|logo.svg|version.json).*)'],
 };

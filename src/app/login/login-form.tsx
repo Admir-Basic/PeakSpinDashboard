@@ -21,6 +21,10 @@ const GAMES: [string, string][] = [
   ['Slagalica', '#f39a6b'],
   ['Kockice', '#f0a85a'],
   ['Pickup', '#c3a2ee'],
+  ['Ne ljuti se', '#f27aa3'],
+  ['Saće', '#f2b632'],
+  ['Pet u nizu', '#1fa59a'],
+  ['Iks-oks', '#ff9d3b'],
 ];
 
 /** Karta (SVG): rang u uglu i velik u sredini, kao jednostavne karte u aplikaciji. */
@@ -139,7 +143,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'accoun
             <p className="mt-1 inline-flex items-center gap-2 rounded-full border border-[#ffcc33]/30 bg-[#ffcc33]/10 px-3 py-0.5 text-xs font-bold tracking-[0.18em] text-[#ffcc33] uppercase">
               🎮 Kontrolna soba
             </p>
-            <p className="mt-3 text-sm text-white/60">Pravila, nivoi, kampanje, igrači i statistika za svih osam igara.</p>
+            <p className="mt-3 text-sm text-white/60">Pravila, nivoi, kampanje, igrači i statistika za svih dvanaest igara.</p>
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">
               {GAMES.map(([name, color], i) => (
                 <span

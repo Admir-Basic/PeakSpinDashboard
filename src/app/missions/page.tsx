@@ -94,7 +94,7 @@ export default function MissionsPage() {
         badge={
           <>
             <Badge variant="outline">v{version}</Badge>
-            {dirty && <Badge variant="destructive">nesačuvano</Badge>}
+            {dirty && <Badge variant="destructive" data-update-busy>nesačuvano</Badge>}
           </>
         }
         description={<>Napredak broji server iz provjerenih replaya. Nagrada se daje jednom kad brojač pređe cilj. Ne mijenjaj <code>id</code> misije u toku perioda: novi id počinje od nule.</>}
