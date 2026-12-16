@@ -38,6 +38,7 @@ const METRIC_HELP: Record<(typeof METRICS)[number], string> = {
   hexaLines: 'očišćeni redovi u Saću (zbir svih partija)',
   hexaCombo: 'partije Saća sa nizom (combo) od bar `param`',
   hexaPerfect: 'prazna saća (zbir svih partija)',
+  fiveWins: 'pobjede u igri Pet u nizu (solo protiv botova i online)',
 };
 
 /** Misije (dnevne/sedmične), dostignuća i sedmični grupni izazov. Svaka izmjena je nova verzija. */

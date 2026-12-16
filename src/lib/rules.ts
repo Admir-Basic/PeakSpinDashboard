@@ -17,13 +17,15 @@ import {
   LudoRulesSchema,
   HEXA_DEFAULT_RULES,
   HexaRulesSchema,
+  FIVE_DEFAULT_RULES,
+  FiveRulesSchema,
 } from '@peakspin/rules-schema';
 import { z } from 'zod';
 import type { Issues, JsonSchema } from '@/components/schema-form';
 
-export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider' | 'blocks' | 'blockfit' | 'ludo' | 'hexa';
+export type GameId = 'peaks' | 'spinyamb' | 'freecell' | 'kockice' | 'spider' | 'blocks' | 'blockfit' | 'ludo' | 'hexa' | 'five';
 
-export const GAME_NAME: Record<GameId, string> = { peaks: 'Solitaire', spinyamb: 'Pickup', freecell: 'FreeCell', kockice: 'Kockice', spider: 'Spider', blocks: 'Blokovi', blockfit: 'Slagalica', ludo: 'Ne ljuti se', hexa: 'Saće' };
+export const GAME_NAME: Record<GameId, string> = { peaks: 'Solitaire', spinyamb: 'Pickup', freecell: 'FreeCell', kockice: 'Kockice', spider: 'Spider', blocks: 'Blokovi', blockfit: 'Slagalica', ludo: 'Ne ljuti se', hexa: 'Saće', five: 'Pet u nizu' };
 export const MODES = ['campaign', 'quick', 'race', 'challenge', 'tournament'] as const;
 export const MODE_NAME: Record<string, string> = { campaign: 'Kampanja', quick: 'Brza igra / solo', race: 'Utrka', challenge: 'Izazov', tournament: 'Turnir' };
 /** načini Peaksa (layout.variant, PLAN A1.9) */
@@ -32,9 +34,9 @@ export const VARIANT_NAME: Record<string, string> = { tripeaks: 'TriPeaks', golf
 export const STATUS_NAME: Record<string, string> = { draft: 'Nacrt', published: 'Objavljeno', archived: 'Arhivirano' };
 
 export const rulesSchema = (game: GameId) =>
-  game === 'peaks' ? PeaksRulesSchema : game === 'freecell' ? FreeCellRulesSchema : game === 'kockice' ? KockiceRulesSchema : game === 'spider' ? SpiderRulesSchema : game === 'blocks' ? BlocksRulesSchema : game === 'blockfit' ? BlockFitRulesSchema : game === 'ludo' ? LudoRulesSchema : game === 'hexa' ? HexaRulesSchema : SpinYambRulesSchema;
+  game === 'peaks' ? PeaksRulesSchema : game === 'freecell' ? FreeCellRulesSchema : game === 'kockice' ? KockiceRulesSchema : game === 'spider' ? SpiderRulesSchema : game === 'blocks' ? BlocksRulesSchema : game === 'blockfit' ? BlockFitRulesSchema : game === 'ludo' ? LudoRulesSchema : game === 'hexa' ? HexaRulesSchema : game === 'five' ? FiveRulesSchema : SpinYambRulesSchema;
 export const defaultRules = (game: GameId) =>
-  structuredClone(game === 'peaks' ? PEAKS_DEFAULT_RULES : game === 'freecell' ? FREECELL_DEFAULT_RULES : game === 'kockice' ? KOCKICE_DEFAULT_RULES : game === 'spider' ? SPIDER_DEFAULT_RULES : game === 'blocks' ? BLOCKS_DEFAULT_RULES : game === 'blockfit' ? BLOCKFIT_DEFAULT_RULES : game === 'ludo' ? LUDO_DEFAULT_RULES : game === 'hexa' ? HEXA_DEFAULT_RULES : SPINYAMB_MULTIPLAYER_RULES);
+  structuredClone(game === 'peaks' ? PEAKS_DEFAULT_RULES : game === 'freecell' ? FREECELL_DEFAULT_RULES : game === 'kockice' ? KOCKICE_DEFAULT_RULES : game === 'spider' ? SPIDER_DEFAULT_RULES : game === 'blocks' ? BLOCKS_DEFAULT_RULES : game === 'blockfit' ? BLOCKFIT_DEFAULT_RULES : game === 'ludo' ? LUDO_DEFAULT_RULES : game === 'hexa' ? HEXA_DEFAULT_RULES : game === 'five' ? FIVE_DEFAULT_RULES : SPINYAMB_MULTIPLAYER_RULES);
 
 /** Ista JSON Schema kao packages/docs/schema/*.rules.schema.json (pnpm gen:json), samo napravljena u letu. */
 const cache = new Map<GameId, JsonSchema>();
@@ -59,5 +61,5 @@ export function validateRules(game: GameId, rules: unknown): { ok: boolean; issu
 }
 
 /** Igre sa kampanjom (PLAN A8): Mahjong je posebna kampanja, a pravila uzima od Peaksa. */
-export const CAMPAIGN_GAME_NAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup', blocks: 'Blokovi', blockfit: 'Slagalica', ludo: 'Ne ljuti se', hexa: 'Saće' };
+export const CAMPAIGN_GAME_NAME: Record<string, string> = { peaks: 'Solitaire', mahjong: 'Mahjong', freecell: 'FreeCell', spider: 'Spider', kockice: 'Kockice', spinyamb: 'Pickup', blocks: 'Blokovi', blockfit: 'Slagalica', ludo: 'Ne ljuti se', hexa: 'Saće', five: 'Pet u nizu' };
 export const campaignEngine = (game: string): GameId => (game === 'mahjong' ? 'peaks' : (game as GameId));

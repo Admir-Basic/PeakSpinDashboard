@@ -62,6 +62,8 @@ export default function RuleSetsPage() {
                 { value: 'blocks' as GameId, label: 'Blokovi' },
                 { value: 'blockfit' as GameId, label: 'Slagalica' },
                 { value: 'hexa' as GameId, label: 'Saće' },
+                { value: 'ludo' as GameId, label: 'Ne ljuti se' },
+                { value: 'five' as GameId, label: 'Pet u nizu' },
               ]}
             />
           </label>

@@ -35,6 +35,7 @@ const GAMES: { id: string; name: string }[] = [
   { id: 'blockfit', name: 'Slagalica' },
   { id: 'ludo', name: 'Ne ljuti se' },
   { id: 'hexa', name: 'Saće' },
+  { id: 'five', name: 'Pet u nizu' },
 ];
 
 /** Sezone (kalendarski mjesec): pravila (nova verzija pri svakoj izmjeni) i poredak tekuće / prošle sezone. */

@@ -56,6 +56,7 @@ const BOSS_DEFAULT: Record<Campaign['game'], Record<string, unknown>> = {
   blockfit: { boss: { stoneEvery: 4, stones: 2 } },
   ludo: { trail: { avalanche: { every: 5, zone: 6 } } },
   hexa: { boss: { stoneEvery: 4, stones: 1 } },
+  five: { boss: { doubleEvery: 4 } },
 };
 
 /** izmjena pravila bez boss dijela (boss.* i scoring.noTriples) */
