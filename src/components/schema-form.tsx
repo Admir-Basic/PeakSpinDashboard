@@ -135,7 +135,7 @@ function Section(p: { name: string; schema: JsonSchema; value: unknown; path: Pa
   const wide = p.schema.type === 'array' && (p.schema.items?.type === 'object' || !!p.schema.items?.oneOf);
   const here = sectionIssues(p.issues, p.path);
   return (
-    <section className={`rounded-xl border bg-card p-4 ${wide ? 'xl:col-span-2' : ''} ${here ? 'border-destructive/60' : ''}`}>
+    <section className={`rounded-2xl border bg-card backdrop-blur-xl p-4 ${wide ? 'xl:col-span-2' : ''} ${here ? 'border-destructive/60' : ''}`}>
       <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted-foreground uppercase">{SECTION_LABEL[p.name]?.[lang] ?? labelOf(p.schema, p.name, lang)}</h3>
       <Field schema={p.schema} value={p.value} path={p.path} set={p.set} issues={p.issues} name={p.name} root />
     </section>

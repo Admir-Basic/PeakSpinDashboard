@@ -33,6 +33,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="bs" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${theme === 'dark' ? 'dark' : ''}`} suppressHydrationWarning>
       <head>{theme === 'system' && <script dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
       <body className="flex min-h-full bg-background">
+        <div className="app-backdrop" aria-hidden>
+          <i className="g1" />
+          <i className="g2" />
+          <i className="g3" />
+          <div className="grid-bg" />
+        </div>
         <PrefsProvider initialTheme={theme} initialCollapsed={collapsed}>
           <LangProvider>
             <TooltipProvider delay={150}>

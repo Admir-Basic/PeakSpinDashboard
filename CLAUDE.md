@@ -48,3 +48,8 @@ pnpm lint
 - `src/lib/update-watch.ts` (ista kopija u ../website i ../dashboard) provjerava `/version.json` svake minute i kad se prozor vrati u fokus. Nova oznaka: kad se ništa ne radi (nijedno polje promijenjeno od ulaska u njega, nema fokusa u polju, otvorenog prozora `[role=dialog]` ni `[data-update-busy]`, a 8 s bez dodira / tipke / skrola) stranica se osvježi sama i vrati skrol; inače `UpdateBanner` (`src/components/update-banner.tsx`) pokaže plutajuću traku dole sa Osvježi. Klik na link ovog sajta i promjena puta (router) tada idu punim učitavanjem. Ista oznaka se iznova učitava najviše jednom (`update-watch:tried` u sessionStorage), da keš ne napravi petlju.
 - Proba bez deploya: `pnpm build`, pokrenuti build, pa u `public/version.json` (web: `out/version.json`) upisati drugu oznaku.
 - `proxy.ts` pušta `/version.json` bez prijave (provjera radi i na /login). Editori sa "nesačuvano" imaju `data-update-busy` na bedžu, pa se tada nikad ne osvježava samo. Lokalna proba: launch `dashboard-prod` (`next start`, port 3101).
+
+## Izgled kao prijava (2026-12-16)
+- Tamna tema je "kontrolna soba" sa prijave: duboka plava pozadina, staklene kartice (`--card` providna + `backdrop-blur-xl` u `Card`, `rounded-2xl`), zlatna glavna boja (`--primary`), dugme `default` = `.btn-gold` (gradijent kao "Uđi"). Svijetla tema ima iste naglaske na svijetloj podlozi.
+- Pozadina iza svih stranica: `.app-backdrop` u `layout.tsx` (sjaj zeleno / ljubičasto / zlatno i mreža stola, `globals.css`; animacija `app-glow` bez opacity, jer `login-glow` mijenja opacity).
+- Sidebar: znak sa prstenom koji se vrti (`.nav-ring`), natpis "Kontrolna soba", aktivna stavka zlatna. Naslov stranice (`PageHeader`) je `text-2xl font-black`.

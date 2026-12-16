@@ -73,20 +73,25 @@ export function Nav({ me }: { me: { username: string; role: 'owner' | 'admin' } 
 
   return (
     <aside
-      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
+      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground backdrop-blur-xl transition-[width] duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
     >
-      <div className={`flex h-16 items-center gap-2.5 ${collapsed ? 'justify-center px-2' : 'px-4'}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg shadow-sm" />
+      <Link href="/" className={`flex h-[4.5rem] shrink-0 items-center gap-3 ${collapsed ? 'justify-center px-2' : 'px-4'}`} aria-label="Pregled">
+        <span className="relative grid size-11 shrink-0 place-items-center">
+          <span className="nav-ring absolute inset-0 rounded-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" width={32} height={32} className="relative size-8 rounded-[10px] shadow-md shadow-black/40" />
+        </span>
         {!collapsed && (
-          <div className="min-w-0">
-            <div className="text-[15px] leading-tight font-bold">
-              Peak<span className="text-gold">Spin</span>
-            </div>
-            <div className="text-xs text-muted-foreground">Admin</div>
-          </div>
+          <span className="min-w-0">
+            <span className="block text-[17px] leading-tight font-black tracking-tight">
+              Peak<span className="text-[#e0a400] dark:text-[#ffcc33]">Spin</span>
+            </span>
+            <span className="mt-0.5 inline-block rounded-full border border-[#f0a500]/35 bg-[#ffcc33]/10 px-1.5 text-[9.5px] font-bold tracking-[0.16em] text-[#b77f00] uppercase dark:text-[#ffcc33]">
+              Kontrolna soba
+            </span>
+          </span>
         )}
-      </div>
+      </Link>
 
       <nav className="flex-1 overflow-y-auto px-2 pb-2">
         {SECTIONS.map((sec, si) => (
@@ -95,7 +100,7 @@ export function Nav({ me }: { me: { username: string; role: 'owner' | 'admin' } 
               (collapsed ? (
                 <div className="mx-3 mb-2 border-t border-sidebar-border" />
               ) : (
-                <div className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{sec.title}</div>
+                <div className="mb-1 px-3 text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground/80 uppercase">{sec.title}</div>
               ))}
             <div className="grid gap-0.5">
               {sec.items.map(({ href, label, icon: Icon }) => {
@@ -106,11 +111,13 @@ export function Nav({ me }: { me: { username: string; role: 'owner' | 'admin' } 
                       href={href}
                       aria-label={label}
                       className={`group relative flex h-9 items-center gap-2.5 rounded-lg text-sm transition-colors ${collapsed ? 'justify-center' : 'px-3'} ${
-                        active ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground' : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
+                        active
+                          ? 'bg-gradient-to-r from-[#ffcc33]/22 to-[#ffcc33]/[0.04] font-semibold text-sidebar-accent-foreground ring-1 ring-[#f0a500]/25'
+                          : 'text-sidebar-foreground/75 hover:bg-foreground/[0.06] hover:text-sidebar-foreground'
                       }`}
                     >
-                      {active && <span className="absolute top-1.5 bottom-1.5 left-0 w-1 rounded-r-full bg-gold" />}
-                      <Icon className={`size-[18px] shrink-0 ${active ? 'text-sidebar-primary' : ''}`} />
+                      {active && <span className="absolute top-1.5 bottom-1.5 left-0 w-1 rounded-r-full bg-gradient-to-b from-[#ffd84d] to-[#f0a500] shadow-[0_0_8px_#ffcc3388]" />}
+                      <Icon className={`size-[18px] shrink-0 ${active ? 'text-[#d99a00] dark:text-[#ffcc33]' : ''}`} />
                       {!collapsed && <span className="truncate">{label}</span>}
                     </Link>
                   </Hint>

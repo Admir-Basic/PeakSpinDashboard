@@ -51,26 +51,26 @@
 }
 
 :root {
-  /* PeakSpin: plavo-indigo (znak, tamna pozadina igre) i zlatna (luk sa strelicom) */
+  /* PeakSpin: kao prijava, svijetlo: zlatna glavna boja, staklene kartice preko blagog sjaja */
   color-scheme: light;
-  --background: oklch(0.975 0.006 265);
+  --background: oklch(0.97 0.008 265);
   --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0);
+  --card: oklch(1 0 0 / 0.82);
   --card-foreground: oklch(0.2 0.03 265);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.03 265);
-  --primary: oklch(0.45 0.16 268);
-  --primary-foreground: oklch(0.99 0 0);
+  --primary: oklch(0.8 0.165 78);
+  --primary-foreground: oklch(0.22 0.05 70);
   --secondary: oklch(0.95 0.012 265);
   --secondary-foreground: oklch(0.25 0.04 265);
   --muted: oklch(0.955 0.01 265);
   --muted-foreground: oklch(0.52 0.03 265);
-  --accent: oklch(0.94 0.02 268);
-  --accent-foreground: oklch(0.3 0.08 268);
+  --accent: oklch(0.95 0.03 85);
+  --accent-foreground: oklch(0.3 0.07 70);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.012 265);
-  --input: oklch(0.89 0.014 265);
-  --ring: oklch(0.6 0.14 268);
+  --border: oklch(0.2 0.03 265 / 10%);
+  --input: oklch(0.2 0.03 265 / 16%);
+  --ring: oklch(0.78 0.16 80);
   --gold: oklch(0.83 0.16 85);
   --gold-foreground: oklch(0.28 0.06 70);
   --chart-1: oklch(0.6 0.16 268);
@@ -92,38 +92,38 @@
   --map-empty: #e7e9ee;
   --map-border: #ffffff;
   --chart-unknown: #a3a29b;
-  --radius: 0.625rem;
-  --sidebar: oklch(0.99 0.004 265);
+  --radius: 0.75rem;
+  --sidebar: oklch(1 0 0 / 0.7);
   --sidebar-foreground: oklch(0.25 0.03 265);
-  --sidebar-primary: oklch(0.45 0.16 268);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.95 0.015 268);
-  --sidebar-accent-foreground: oklch(0.3 0.08 268);
-  --sidebar-border: oklch(0.92 0.01 265);
-  --sidebar-ring: oklch(0.6 0.14 268);
+  --sidebar-primary: oklch(0.62 0.15 70);
+  --sidebar-primary-foreground: oklch(0.22 0.05 70);
+  --sidebar-accent: oklch(0.95 0.035 85);
+  --sidebar-accent-foreground: oklch(0.3 0.07 70);
+  --sidebar-border: oklch(0.2 0.03 265 / 9%);
+  --sidebar-ring: oklch(0.78 0.16 80);
 }
 
 .dark {
-  /* tamna plava kao pozadina igre (#0a0f1e), kartice malo svjetlije */
+  /* kao prijava: duboka plava (#070b17), staklene kartice, zlatna glavna boja */
   color-scheme: dark;
-  --background: oklch(0.165 0.025 265);
+  --background: oklch(0.145 0.03 268);
   --foreground: oklch(0.95 0.01 265);
-  --card: oklch(0.205 0.03 265);
+  --card: oklch(0.205 0.038 268 / 0.72);
   --card-foreground: oklch(0.95 0.01 265);
-  --popover: oklch(0.225 0.032 265);
+  --popover: oklch(0.215 0.04 268);
   --popover-foreground: oklch(0.95 0.01 265);
-  --primary: oklch(0.7 0.14 268);
-  --primary-foreground: oklch(0.16 0.03 265);
-  --secondary: oklch(0.26 0.03 265);
+  --primary: oklch(0.86 0.165 88);
+  --primary-foreground: oklch(0.2 0.05 75);
+  --secondary: oklch(1 0 0 / 7%);
   --secondary-foreground: oklch(0.95 0.01 265);
-  --muted: oklch(0.245 0.03 265);
-  --muted-foreground: oklch(0.7 0.03 265);
-  --accent: oklch(0.29 0.045 268);
+  --muted: oklch(1 0 0 / 5%);
+  --muted-foreground: oklch(0.72 0.025 268);
+  --accent: oklch(1 0 0 / 8%);
   --accent-foreground: oklch(0.95 0.01 265);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.7 0.14 268);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.86 0.165 88);
   --gold: oklch(0.85 0.16 85);
   --gold-foreground: oklch(0.25 0.06 70);
   --chart-1: oklch(0.7 0.14 268);
@@ -144,14 +144,14 @@
   --map-empty: #2a2f3a;
   --map-border: #151922;
   --chart-unknown: #5d5c57;
-  --sidebar: oklch(0.185 0.028 265);
+  --sidebar: oklch(0.17 0.035 268 / 0.72);
   --sidebar-foreground: oklch(0.92 0.01 265);
-  --sidebar-primary: oklch(0.7 0.14 268);
-  --sidebar-primary-foreground: oklch(0.16 0.03 265);
-  --sidebar-accent: oklch(0.26 0.04 268);
-  --sidebar-accent-foreground: oklch(0.95 0.01 265);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.7 0.14 268);
+  --sidebar-primary: oklch(0.86 0.165 88);
+  --sidebar-primary-foreground: oklch(0.2 0.05 75);
+  --sidebar-accent: oklch(0.86 0.165 88 / 12%);
+  --sidebar-accent-foreground: oklch(0.97 0.01 268);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.86 0.165 88);
 }
 
 @layer base {
@@ -209,4 +209,33 @@
 .login-shake { animation: login-shake 0.4s ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
   .login-float, .login-glow, .login-ring, .login-in, .login-chip, .login-btn::after, .login-shake { animation: none; }
+}
+
+@keyframes app-glow { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60px, 40px) scale(1.12); } }
+/* pozadina cijelog dashboarda (layout.tsx): sjaj u bojama znaka i mreža stola, kao na prijavi */
+.app-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--background); }
+.app-backdrop i { position: absolute; border-radius: 9999px; filter: blur(110px); }
+.app-backdrop .g1 { top: -12rem; left: -10rem; width: 38rem; height: 38rem; background: #3fbf7f; opacity: 0.2; animation: app-glow 16s ease-in-out infinite; }
+.app-backdrop .g2 { right: -12rem; bottom: -12rem; width: 40rem; height: 40rem; background: #8f5fd6; opacity: 0.24; animation: app-glow 18s ease-in-out infinite; animation-delay: -6s; }
+.app-backdrop .g3 { top: 30%; left: 45%; width: 30rem; height: 30rem; background: #ffcc33; opacity: 0.07; }
+.app-backdrop .grid-bg {
+  position: absolute; inset: 0; opacity: 0.045;
+  background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 85%);
+}
+:root:not(.dark) .app-backdrop .g1 { opacity: 0.16; }
+:root:not(.dark) .app-backdrop .g2 { opacity: 0.14; }
+:root:not(.dark) .app-backdrop .g3 { opacity: 0.16; }
+/* zlatno dugme kao "Uđi" na prijavi */
+.btn-gold { background-image: linear-gradient(to bottom, #ffd84d, #f0a500); color: #1b1400; box-shadow: 0 4px 14px -4px #f0a50066; }
+.btn-gold:hover { filter: brightness(1.06); }
+/* mali znak u sidebaru sa prstenom koji se vrti */
+.nav-ring {
+  background: conic-gradient(from 0deg, #3fbf7f, #ffcc33, #8f5fd6, #3fbf7f);
+  mask: radial-gradient(circle, transparent 62%, #000 64%, #000 72%, transparent 74%);
+  animation: login-ring 8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-backdrop i, .nav-ring { animation: none; }
 }

@@ -8,7 +8,7 @@ import { cn } from 'cn';
 
 export function Kpi({ label, value, sub, accent, className }: { label: string; value: React.ReactNode; sub?: React.ReactNode; accent?: boolean; className?: string }) {
   return (
-    <div className={cn('rounded-xl border bg-card p-4', accent && 'border-primary/40 bg-primary/[0.04]', className)}>
+    <div className={cn('rounded-2xl border bg-card backdrop-blur-xl p-4', accent && 'border-primary/40 bg-primary/[0.04]', className)}>
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
       <div className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div>}

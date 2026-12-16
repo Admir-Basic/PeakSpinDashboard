@@ -86,7 +86,7 @@ export function SchemaFormSkeleton({ sections = 6, grid = 'xl:grid-cols-2 min-[1
   return (
     <div className={`grid gap-4 ${grid}`} aria-busy>
       {Array.from({ length: sections }, (_, s) => (
-        <section key={s} className="rounded-xl border bg-card p-4">
+        <section key={s} className="rounded-2xl border bg-card backdrop-blur-xl p-4">
           <Skeleton className="mb-4 h-3.5 w-36" />
           <div className="grid gap-3.5">
             {Array.from({ length: 3 + (s % 3) }, (_, r) => (
