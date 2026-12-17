@@ -23,6 +23,13 @@ const SOURCE: Record<string, string> = {
   iap: '💳 kupovina u storu',
   'iap-refund': '↩ povrat novca',
   'admin-gift': '🎁 poklon (dashboard)',
+  'energy-free': '🎁 besplatan pokušaj kampanje (A19.1)',
+  'energy-levelup': '⚡ puna energija: novi nivo igrača',
+  'energy-chapter': '⚡ puna energija: završeno poglavlje',
+  'theme-stars': '🎨 tema za sve ★ poglavlja',
+  'daily-gift': '🎁 dnevni poklon',
+  pass: '🎟️ propusnica: preuzeta stepenica',
+  'season-pass': '👑 plaćena propusnica (mjesec)',
 };
 const sign = (n: number) => (n > 0 ? `+${n}` : String(n));
 const DAYS = [1, 7, 30, 90];
