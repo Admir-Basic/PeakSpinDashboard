@@ -178,7 +178,7 @@ export function LoginForm({ next, mode }: { next: string; mode: 'open' | 'accoun
                     autoFocus
                     required
                     className="h-12 w-full rounded-xl border border-white/15 bg-black/30 pr-3 pl-11 text-white outline-none transition placeholder:text-white/30 focus:border-[#ffcc33] focus:ring-2 focus:ring-[#ffcc33]/30"
-                    placeholder="admir"
+                    placeholder="ime ili email"
                   />
                 </span>
               </label>
